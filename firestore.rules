@@ -1,0 +1,1000 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Helper Primitives ─────────────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'muhammaddarmawan602@guru.smp.belajar.id';
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasActiveProfile() {
+      return isVerified() && exists(userDocPath(request.auth.uid)) && get(userDocPath(request.auth.uid)).data.active == true;
+    }
+
+    function myRole() {
+      return get(userDocPath(request.auth.uid)).data.role;
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() || (hasActiveProfile() && myRole() == 'owner');
+    }
+
+    function isOwnerOrAdmin() {
+      return isBootstrappedOwner() || (hasActiveProfile() && (myRole() == 'owner' || myRole() == 'admin'));
+    }
+
+    function isEditorOrAbove() {
+      return isBootstrappedOwner() || (hasActiveProfile() && (myRole() == 'owner' || myRole() == 'admin' || myRole() == 'editor'));
+    }
+
+    function isTeamMember() {
+      return isBootstrappedOwner() || hasActiveProfile();
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isOptList(data, key, maxLen) {
+      return !(key in data) || (data[key] is list && data[key].size() <= maxLen && (data[key].size() == 0 || data[key][0] is string));
+    }
+
+    // ─── Validation Blueprints ─────────────────────────────────────────────────
+    function isValidUserProfile(d) {
+      return d.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['uid', 'email', 'displayName', 'title', 'role', 'active', 'photoURL', 'createdAt', 'updatedAt'])
+        && d.uid is string && isValidId(d.uid)
+        && d.email is string && d.email.size() <= 200
+        && d.displayName is string && d.displayName.size() <= 120
+        && isOptString(d, 'title', 120)
+        && d.role in ['owner', 'admin', 'editor', 'viewer']
+        && d.active is bool
+        && isOptString(d, 'photoURL', 500)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(d) {
+      return d.keys().hasAll(['email', 'role', 'status', 'invitedByUid', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['email', 'displayName', 'title', 'role', 'status', 'invitedByUid', 'createdAt', 'updatedAt'])
+        && d.email is string && d.email.size() <= 200
+        && isOptString(d, 'displayName', 120)
+        && isOptString(d, 'title', 120)
+        && d.role in ['admin', 'editor', 'viewer']
+        && d.status in ['menunggu', 'diterima', 'dicabut']
+        && d.invitedByUid is string && isValidId(d.invitedByUid)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidAcademicYear(d) {
+      return d.keys().hasAll(['label', 'startDate', 'endDate', 'status', 'isCurrent', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['label', 'startDate', 'endDate', 'status', 'isCurrent', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.label is string && d.label.size() <= 30
+        && d.startDate is string && d.startDate.size() <= 20
+        && d.endDate is string && d.endDate.size() <= 20
+        && d.status in ['aktif', 'arsip', 'terkunci']
+        && d.isCurrent is bool
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidSemester(d) {
+      return d.keys().hasAll(['academicYearId', 'name', 'startDate', 'endDate', 'status', 'isCurrent', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['academicYearId', 'name', 'startDate', 'endDate', 'status', 'isCurrent', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.name in ['Semester 1', 'Semester 2']
+        && d.startDate is string && d.startDate.size() <= 20
+        && d.endDate is string && d.endDate.size() <= 20
+        && d.status in ['aktif', 'arsip', 'terkunci']
+        && d.isCurrent is bool
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidProgram(d) {
+      return d.keys().hasAll(['name', 'status', 'progress', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'name', 'background', 'objective', 'targetAudience', 'indicators', 'targetValue',
+          'scheduleStart', 'scheduleEnd', 'picName', 'budget', 'status', 'progress',
+          'challenges', 'solutions', 'evaluation', 'followUp', 'linkedFileIds',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && isOptString(d, 'background', 2000)
+        && isOptString(d, 'objective', 1500)
+        && isOptString(d, 'targetAudience', 300)
+        && isOptString(d, 'indicators', 1500)
+        && isOptString(d, 'targetValue', 500)
+        && isOptString(d, 'scheduleStart', 20)
+        && isOptString(d, 'scheduleEnd', 20)
+        && isOptString(d, 'picName', 120)
+        && isOptNumber(d, 'budget')
+        && d.status in ['belum_dimulai', 'sedang_berjalan', 'menunggu', 'selesai', 'ditunda', 'dibatalkan']
+        && d.progress is number && d.progress >= 0 && d.progress <= 100
+        && isOptString(d, 'challenges', 1500)
+        && isOptString(d, 'solutions', 1500)
+        && isOptString(d, 'evaluation', 2000)
+        && isOptString(d, 'followUp', 1500)
+        && isOptList(d, 'linkedFileIds', 30)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidEvent(d) {
+      return d.keys().hasAll(['title', 'date', 'category', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'description', 'date', 'startTime', 'endTime', 'location', 'picName',
+          'participants', 'category', 'status', 'recurrence', 'programId',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isOptString(d, 'description', 2000)
+        && d.date is string && d.date.size() <= 20
+        && isOptString(d, 'startTime', 10)
+        && isOptString(d, 'endTime', 10)
+        && isOptString(d, 'location', 200)
+        && isOptString(d, 'picName', 120)
+        && isOptString(d, 'participants', 500)
+        && d.category is string && d.category.size() <= 80
+        && d.status in ['direncanakan', 'berjalan', 'selesai', 'ditunda']
+        && (!('recurrence' in d) || d.recurrence in ['tidak', 'mingguan', 'bulanan'])
+        && isOptString(d, 'programId', 128)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidTask(d) {
+      return d.keys().hasAll(['title', 'dueDate', 'priority', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'description', 'assigneeName', 'assigneeEmail', 'assignerName',
+          'startDate', 'dueDate', 'priority', 'status', 'programId', 'notes',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isOptString(d, 'description', 2000)
+        && isOptString(d, 'assigneeName', 120)
+        && isOptString(d, 'assigneeEmail', 200)
+        && isOptString(d, 'assignerName', 120)
+        && isOptString(d, 'startDate', 20)
+        && d.dueDate is string && d.dueDate.size() <= 20
+        && d.priority in ['rendah', 'sedang', 'tinggi', 'mendesak']
+        && d.status in ['belum', 'dikerjakan', 'pemeriksaan', 'selesai', 'terlambat']
+        && isOptString(d, 'programId', 128)
+        && isOptString(d, 'notes', 2000)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidCurriculumItem(d) {
+      return d.keys().hasAll(['itemType', 'title', 'scope', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'itemType', 'title', 'code', 'gradeLevel', 'subjectName', 'teacherName',
+          'hoursPerWeek', 'description', 'scope', 'status', 'linkedFileIds',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.itemType in ['ksp', 'struktur', 'kalender_pendidikan', 'mapel', 'guru', 'pembagian_tugas', 'jadwal', 'cp', 'atp', 'perangkat', 'kebijakan', 'perubahan']
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isOptString(d, 'code', 50)
+        && isOptString(d, 'gradeLevel', 40)
+        && isOptString(d, 'subjectName', 120)
+        && isOptString(d, 'teacherName', 120)
+        && isOptNumber(d, 'hoursPerWeek')
+        && isOptString(d, 'description', 3000)
+        && d.scope in ['berkelanjutan', 'tahunan', 'semesteran']
+        && d.status in ['aktif', 'draf', 'arsip']
+        && isOptList(d, 'linkedFileIds', 20)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(d) {
+      return d.keys().hasAll(['title', 'assessmentType', 'subjectName', 'gradeLevel', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'assessmentType', 'subjectName', 'gradeLevel', 'date', 'sourceFileName',
+          'uploadedByName', 'totalMurid', 'kkm', 'averageScore', 'highestScore', 'lowestScore',
+          'masteryRate', 'classBreakdown', 'evaluationNotes', 'followUpPlan',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.assessmentType in ['formatif', 'sumatif', 'asas', 'tka']
+        && d.subjectName is string && d.subjectName.size() <= 120
+        && d.gradeLevel is string && d.gradeLevel.size() <= 40
+        && isOptString(d, 'date', 20)
+        && isOptString(d, 'sourceFileName', 200)
+        && isOptString(d, 'uploadedByName', 120)
+        && isOptNumber(d, 'totalMurid')
+        && isOptNumber(d, 'kkm')
+        && isOptNumber(d, 'averageScore')
+        && isOptNumber(d, 'highestScore')
+        && isOptNumber(d, 'lowestScore')
+        && isOptNumber(d, 'masteryRate')
+        && (!('classBreakdown' in d) || (d.classBreakdown is list && d.classBreakdown.size() <= 40))
+        && isOptString(d, 'evaluationNotes', 2500)
+        && isOptString(d, 'followUpPlan', 2500)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidSupervision(d) {
+      return d.keys().hasAll(['teacherName', 'date', 'observationType', 'followUpStatus', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'teacherName', 'subjectName', 'className', 'date', 'observationType', 'focusArea',
+          'strengths', 'findings', 'recommendation', 'coachingPlan', 'followUpStatus',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.teacherName is string && d.teacherName.size() > 0 && d.teacherName.size() <= 120
+        && isOptString(d, 'subjectName', 120)
+        && isOptString(d, 'className', 60)
+        && d.date is string && d.date.size() <= 20
+        && d.observationType in ['observasi_kelas', 'telaah_perangkat', 'pendampingan', 'kombel']
+        && isOptString(d, 'focusArea', 300)
+        && isOptString(d, 'strengths', 2000)
+        && isOptString(d, 'findings', 2000)
+        && isOptString(d, 'recommendation', 2000)
+        && isOptString(d, 'coachingPlan', 2000)
+        && d.followUpStatus in ['dijadwalkan', 'berjalan', 'selesai']
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidFileAsset(d) {
+      return d.keys().hasAll(['name', 'category', 'sourceType', 'storageMechanism', 'accessLevel', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'name', 'description', 'category', 'folder', 'format', 'sizeBytes', 'sourceType',
+          'storageMechanism', 'url', 'externalId', 'summary', 'tags', 'accessLevel',
+          'isFavorite', 'version', 'uploadedByName',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && isOptString(d, 'description', 1500)
+        && d.category is string && d.category.size() <= 80
+        && isOptString(d, 'folder', 100)
+        && isOptString(d, 'format', 40)
+        && isOptNumber(d, 'sizeBytes')
+        && d.sourceType in ['lokal', 'gdrive', 'youtube', 'url']
+        && d.storageMechanism in ['tautan_eksternal', 'internal', 'sinkronisasi']
+        && isOptString(d, 'url', 1000)
+        && isOptString(d, 'externalId', 128)
+        && isOptString(d, 'summary', 2000)
+        && isOptList(d, 'tags', 15)
+        && d.accessLevel in ['internal', 'terbatas', 'privat', 'publik']
+        && isOptBool(d, 'isFavorite')
+        && isOptNumber(d, 'version')
+        && isOptString(d, 'uploadedByName', 120)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidJournal(d) {
+      return d.keys().hasAll(['entryType', 'title', 'content', 'date', 'isPrivate', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'entryType', 'title', 'content', 'date', 'isPrivate', 'reminderDate',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.entryType in ['jurnal', 'kegiatan', 'rapat', 'keputusan', 'arahan', 'masalah', 'tindak_lanjut', 'pribadi', 'penting', 'pengingat']
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.content is string && d.content.size() <= 10000
+        && d.date is string && d.date.size() <= 20
+        && d.isPrivate is bool
+        && isOptString(d, 'reminderDate', 20)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidReport(d) {
+      return d.keys().hasAll(['title', 'reportType', 'content', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'reportType', 'content', 'dataSources', 'status', 'reviewNotes',
+          'approvedByName', 'paperSize', 'orientation',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 250
+        && d.reportType is string && d.reportType.size() <= 80
+        && d.content is string && d.content.size() <= 30000
+        && isOptString(d, 'dataSources', 1000)
+        && d.status in ['draf', 'diajukan', 'pemeriksaan', 'revisi', 'disetujui', 'diterbitkan', 'diarsipkan']
+        && isOptString(d, 'reviewNotes', 2000)
+        && isOptString(d, 'approvedByName', 120)
+        && isOptString(d, 'paperSize', 20)
+        && (!('orientation' in d) || d.orientation in ['portrait', 'landscape'])
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPublicationDraft(d) {
+      return d.keys().hasAll(['title', 'category', 'excerpt', 'content', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'category', 'excerpt', 'content', 'coverImageUrl', 'status',
+          'reviewNotes', 'authorName',
+          'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.category in ['profil', 'program_unggulan', 'inovasi', 'dokumentasi', 'capaian', 'prestasi', 'berita']
+        && d.excerpt is string && d.excerpt.size() <= 500
+        && d.content is string && d.content.size() <= 15000
+        && isOptString(d, 'coverImageUrl', 600)
+        && d.status in ['draf', 'pemeriksaan', 'disetujui', 'diterbitkan', 'diarsipkan']
+        && isOptString(d, 'reviewNotes', 1500)
+        && isOptString(d, 'authorName', 120)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPublicPublication(d) {
+      return d.keys().hasAll(['title', 'category', 'excerpt', 'content', 'status', 'publishedAt', 'ownerId'])
+        && d.keys().hasOnly(['title', 'category', 'excerpt', 'content', 'coverImageUrl', 'status', 'publishedAt', 'academicYearLabel', 'authorUnit', 'ownerId'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.category in ['profil', 'program_unggulan', 'inovasi', 'dokumentasi', 'capaian', 'prestasi', 'berita']
+        && d.excerpt is string && d.excerpt.size() <= 500
+        && d.content is string && d.content.size() <= 15000
+        && isOptString(d, 'coverImageUrl', 600)
+        && d.status == 'diterbitkan'
+        && d.publishedAt is timestamp
+        && isOptString(d, 'academicYearLabel', 30)
+        && isOptString(d, 'authorUnit', 120)
+        && d.ownerId is string && isValidId(d.ownerId);
+    }
+
+    function isValidDownloadItem(d) {
+      return d.keys().hasAll(['title', 'category', 'sourceType', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly([
+          'title', 'description', 'category', 'sourceType', 'storageMechanism', 'url',
+          'externalId', 'fileName', 'mimeType', 'sizeBytes', 'fileDataUrl', 'content',
+          'docTemplateType', 'status', 'authorName', 'academicYearId', 'semesterId',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isOptString(d, 'description', 1000)
+        && d.category in ['kalender_program', 'surat_edaran', 'panduan', 'formulir', 'pengumuman', 'media', 'lainnya']
+        && d.sourceType in ['upload', 'gdrive', 'youtube', 'url', 'ai_doc']
+        && (!('storageMechanism' in d) || d.storageMechanism in ['tautan_eksternal', 'internal', 'dokumen_ai'])
+        && isOptString(d, 'url', 1000)
+        && isOptString(d, 'externalId', 128)
+        && isOptString(d, 'fileName', 200)
+        && isOptString(d, 'mimeType', 120)
+        && isOptNumber(d, 'sizeBytes')
+        && isOptString(d, 'fileDataUrl', 850000)
+        && isOptString(d, 'content', 40000)
+        && isOptString(d, 'docTemplateType', 80)
+        && d.status in ['draf', 'diterbitkan', 'diarsipkan']
+        && isOptString(d, 'authorName', 120)
+        && d.academicYearId is string && isValidId(d.academicYearId)
+        && d.semesterId is string && isValidId(d.semesterId)
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidPublicDownload(d) {
+      return d.keys().hasAll(['title', 'category', 'sourceType', 'status', 'publishedAt', 'ownerId'])
+        && d.keys().hasOnly([
+          'title', 'description', 'category', 'sourceType', 'storageMechanism', 'url',
+          'externalId', 'fileName', 'mimeType', 'sizeBytes', 'fileDataUrl', 'content',
+          'docTemplateType', 'status', 'publishedAt', 'academicYearLabel', 'authorUnit', 'ownerId'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isOptString(d, 'description', 1000)
+        && d.category in ['kalender_program', 'surat_edaran', 'panduan', 'formulir', 'pengumuman', 'media', 'lainnya']
+        && d.sourceType in ['upload', 'gdrive', 'youtube', 'url', 'ai_doc']
+        && (!('storageMechanism' in d) || d.storageMechanism in ['tautan_eksternal', 'internal', 'dokumen_ai'])
+        && isOptString(d, 'url', 1000)
+        && isOptString(d, 'externalId', 128)
+        && isOptString(d, 'fileName', 200)
+        && isOptString(d, 'mimeType', 120)
+        && isOptNumber(d, 'sizeBytes')
+        && isOptString(d, 'fileDataUrl', 850000)
+        && isOptString(d, 'content', 40000)
+        && isOptString(d, 'docTemplateType', 80)
+        && d.status == 'diterbitkan'
+        && d.publishedAt is timestamp
+        && isOptString(d, 'academicYearLabel', 30)
+        && isOptString(d, 'authorUnit', 120)
+        && d.ownerId is string && isValidId(d.ownerId);
+    }
+
+    function isValidSchoolStats(d) {
+      return d.keys().hasAll([
+        'schoolName', 'npsn', 'status', 'accreditation', 'curriculum', 'totalStudents',
+        'maleStudents', 'femaleStudents', 'teachers', 'staff', 'rombel', 'classrooms',
+        'labs', 'libraries', 'updatedAt'
+      ])
+        && d.keys().hasOnly([
+          'schoolName', 'npsn', 'status', 'accreditation', 'curriculum', 'scheduleType',
+          'address', 'district', 'city', 'province', 'postalCode', 'sourceUrl',
+          'lastSourceLabel', 'totalStudents', 'maleStudents', 'femaleStudents',
+          'grade7Students', 'grade8Students', 'grade9Students', 'teachers', 'staff',
+          'rombel', 'classrooms', 'labs', 'libraries', 'landAreaSqm', 'electricPowerVa',
+          'internetType', 'notes', 'updatedByName', 'updatedAt'
+        ])
+        && d.schoolName is string && d.schoolName.size() <= 160
+        && d.npsn is string && d.npsn.size() <= 30
+        && d.status is string && d.status.size() <= 40
+        && d.accreditation is string && d.accreditation.size() <= 20
+        && d.curriculum is string && d.curriculum.size() <= 100
+        && isOptString(d, 'scheduleType', 80)
+        && isOptString(d, 'address', 300)
+        && isOptString(d, 'district', 100)
+        && isOptString(d, 'city', 100)
+        && isOptString(d, 'province', 100)
+        && isOptString(d, 'postalCode', 20)
+        && isOptString(d, 'sourceUrl', 400)
+        && isOptString(d, 'lastSourceLabel', 120)
+        && d.totalStudents is number && d.totalStudents >= 0 && d.totalStudents <= 10000
+        && d.maleStudents is number && d.maleStudents >= 0 && d.maleStudents <= 10000
+        && d.femaleStudents is number && d.femaleStudents >= 0 && d.femaleStudents <= 10000
+        && isOptNumber(d, 'grade7Students')
+        && isOptNumber(d, 'grade8Students')
+        && isOptNumber(d, 'grade9Students')
+        && d.teachers is number && d.teachers >= 0 && d.teachers <= 1000
+        && d.staff is number && d.staff >= 0 && d.staff <= 1000
+        && d.rombel is number && d.rombel >= 0 && d.rombel <= 200
+        && d.classrooms is number && d.classrooms >= 0 && d.classrooms <= 200
+        && d.labs is number && d.labs >= 0 && d.labs <= 100
+        && d.libraries is number && d.libraries >= 0 && d.libraries <= 50
+        && isOptNumber(d, 'landAreaSqm')
+        && isOptNumber(d, 'electricPowerVa')
+        && isOptString(d, 'internetType', 80)
+        && isOptString(d, 'notes', 1500)
+        && isOptString(d, 'updatedByName', 120)
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidRaporAnalysis(d) {
+      return d.keys().hasAll([
+        'title', 'schoolName', 'level', 'reportYear', 'targetYear',
+        'sourceFileName', 'sourceType', 'analysisJson', 'rawIndicatorsJson',
+        'rawCount', 'ownerId', 'createdAt', 'updatedAt'
+      ])
+        && d.keys().hasOnly([
+          'title', 'schoolName', 'level', 'reportYear', 'targetYear',
+          'sourceFileName', 'sourceUrl', 'sourceType', 'committeeChairName',
+          'budgetCeiling', 'analysisJson', 'rawIndicatorsJson', 'rawCount',
+          'ownerId', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 220
+        && d.schoolName is string && d.schoolName.size() > 0 && d.schoolName.size() <= 160
+        && d.level is string && d.level.size() <= 30
+        && d.reportYear is number && d.reportYear >= 2015 && d.reportYear <= 2050
+        && d.targetYear is number && d.targetYear >= 2016 && d.targetYear <= 2051
+        && d.sourceFileName is string && d.sourceFileName.size() <= 250
+        && isOptString(d, 'sourceUrl', 1000)
+        && d.sourceType in ['excel', 'gdrive']
+        && isOptString(d, 'committeeChairName', 140)
+        && isOptNumber(d, 'budgetCeiling')
+        && d.analysisJson is string && d.analysisJson.size() <= 350000
+        && d.rawIndicatorsJson is string && d.rawIndicatorsJson.size() <= 350000
+        && d.rawCount is number && d.rawCount >= 0 && d.rawCount <= 500
+        && d.ownerId is string && isValidId(d.ownerId)
+        && isOptString(d, 'createdByName', 120)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidQuickNote(d) {
+      return d.keys().hasAll(['content', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['content', 'ownerId', 'createdAt', 'updatedAt'])
+        && d.content is string && d.content.size() <= 2000
+        && d.ownerId is string && isValidId(d.ownerId)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(d) {
+      return d.keys().hasAll(['actorUid', 'actorName', 'action', 'module', 'targetTitle', 'createdAt'])
+        && d.keys().hasOnly(['actorUid', 'actorName', 'action', 'module', 'targetTitle', 'createdAt'])
+        && d.actorUid is string && isValidId(d.actorUid)
+        && d.actorName is string && d.actorName.size() <= 120
+        && d.action is string && d.action.size() <= 80
+        && d.module is string && d.module.size() <= 80
+        && d.targetTitle is string && d.targetTitle.size() <= 200
+        && d.createdAt is timestamp;
+    }
+
+    function isValidBackupLog(d) {
+      return d.keys().hasAll(['actorUid', 'actorName', 'scope', 'itemCount', 'format', 'createdAt'])
+        && d.keys().hasOnly(['actorUid', 'actorName', 'scope', 'itemCount', 'format', 'createdAt'])
+        && d.actorUid is string && isValidId(d.actorUid)
+        && d.actorName is string && d.actorName.size() <= 120
+        && d.scope is string && d.scope.size() <= 120
+        && d.itemCount is number && d.itemCount >= 0
+        && d.format is string && d.format.size() <= 20
+        && d.createdAt is timestamp;
+    }
+
+    // ─── PUBLIC AREA (No Auth Required, Published Only) ───────────────────────
+    match /public_publications/{pubId} {
+      allow get: if isValidId(pubId) && existing().status == 'diterbitkan';
+      allow list: if existing().status == 'diterbitkan';
+      allow create: if isOwnerOrAdmin() && isValidId(pubId) && isValidPublicPublication(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().publishedAt == request.time;
+      allow update: if isValidPublicPublication(incoming()) && isOwnerOrAdmin() && isValidId(pubId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'excerpt', 'content', 'coverImageUrl', 'academicYearLabel', 'authorUnit']);
+      allow delete: if isOwnerOrAdmin() && isValidId(pubId);
+    }
+
+    match /public_downloads/{downloadId} {
+      allow get: if isValidId(downloadId) && existing().status == 'diterbitkan';
+      allow list: if existing().status == 'diterbitkan';
+      allow create: if isOwnerOrAdmin() && isValidId(downloadId) && isValidPublicDownload(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().publishedAt == request.time;
+      allow update: if isValidPublicDownload(incoming()) && isOwnerOrAdmin() && isValidId(downloadId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'category', 'sourceType', 'storageMechanism', 'url',
+          'externalId', 'fileName', 'mimeType', 'sizeBytes', 'fileDataUrl', 'content',
+          'docTemplateType', 'academicYearLabel', 'authorUnit'
+        ]);
+      allow delete: if isOwnerOrAdmin() && isValidId(downloadId);
+    }
+
+    // ─── Public School Profile Statistics (Public Read, Admin Write) ──────────
+    match /school_stats/{statId} {
+      allow get: if isValidId(statId);
+      allow list: if existing().schoolName is string;
+      allow create, update: if isOwnerOrAdmin() && isValidId(statId)
+        && isValidSchoolStats(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(statId);
+    }
+
+    // ─── Analisis Rapor Pendidikan & PBD (Internal Workspace) ─────────────────
+    match /rapor_pendidikan/{docId} {
+      allow get, list: if hasActiveProfile();
+      allow create: if isEditorOrAbove() && isValidId(docId)
+        && isValidRaporAnalysis(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId)
+        && isValidRaporAnalysis(incoming())
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId)
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    // ─── Users & RBAC (PII Protected) ─────────────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isVerified() && request.auth.uid == userId || isOwnerOrAdmin());
+      allow list: if isOwnerOrAdmin();
+      allow create: if isVerified() && isValidId(userId) && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isBootstrappedOwner() && userId == request.auth.uid && incoming().role == 'owner' && incoming().active == true)
+          || isOwnerOrAdmin()
+        );
+      allow update: if isValidUserProfile(incoming()) && isValidId(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'title', 'role', 'active', 'photoURL', 'updatedAt']))
+          || (isVerified() && request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'title', 'photoURL', 'updatedAt']))
+        );
+      allow delete: if isOwner() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    match /invitations/{inviteId} {
+      allow get: if isValidId(inviteId) && (isOwnerOrAdmin() || (isVerified() && existing().email == request.auth.token.email));
+      allow list: if isOwnerOrAdmin() || (isVerified() && existing().email == request.auth.token.email);
+      allow create: if isOwnerOrAdmin() && isValidId(inviteId) && isValidInvitation(incoming())
+        && incoming().invitedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidInvitation(incoming()) && isValidId(inviteId)
+        && incoming().invitedByUid == existing().invitedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'displayName', 'title', 'updatedAt']))
+          || (isVerified() && existing().email == request.auth.token.email && incoming().status == 'diterima' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isOwnerOrAdmin() && isValidId(inviteId);
+    }
+
+    // ─── Academic Periods ─────────────────────────────────────────────────────
+    match /academic_years/{yearId} {
+      allow get: if isTeamMember() && isValidId(yearId);
+      allow list: if isTeamMember() && existing().status in ['aktif', 'arsip', 'terkunci'];
+      allow create: if isOwnerOrAdmin() && isValidId(yearId) && isValidAcademicYear(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidAcademicYear(incoming()) && isOwnerOrAdmin() && isValidId(yearId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'startDate', 'endDate', 'status', 'isCurrent', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(yearId);
+    }
+
+    match /semesters/{semesterId} {
+      allow get: if isTeamMember() && isValidId(semesterId);
+      allow list: if isTeamMember() && existing().status in ['aktif', 'arsip', 'terkunci'];
+      allow create: if isOwnerOrAdmin() && isValidId(semesterId) && isValidSemester(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidSemester(incoming()) && isOwnerOrAdmin() && isValidId(semesterId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'startDate', 'endDate', 'status', 'isCurrent', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(semesterId);
+    }
+
+    // ─── Core Academic Workspace Modules ──────────────────────────────────────
+    match /programs/{programId} {
+      allow get: if isTeamMember() && isValidId(programId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(programId) && isValidProgram(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidProgram(incoming()) && isValidId(programId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'background', 'objective', 'targetAudience', 'indicators', 'targetValue',
+            'scheduleStart', 'scheduleEnd', 'picName', 'budget', 'status', 'progress',
+            'challenges', 'solutions', 'evaluation', 'followUp', 'linkedFileIds', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(programId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    match /events/{eventId} {
+      allow get: if isTeamMember() && isValidId(eventId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(eventId) && isValidEvent(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEvent(incoming()) && isValidId(eventId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'date', 'startTime', 'endTime', 'location', 'picName',
+          'participants', 'category', 'status', 'recurrence', 'programId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(eventId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isTeamMember() && isValidId(taskId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(taskId) && isValidTask(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidTask(incoming()) && isValidId(taskId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          ((isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'assigneeName', 'assigneeEmail', 'assignerName',
+              'startDate', 'dueDate', 'priority', 'status', 'programId', 'notes', 'updatedAt'
+            ]))
+          || (isTeamMember() && existing().assigneeEmail == request.auth.token.email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']))
+        );
+      allow delete: if isValidId(taskId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    match /curriculum_items/{itemId} {
+      allow get: if isTeamMember() && isValidId(itemId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(itemId) && isValidCurriculumItem(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidCurriculumItem(incoming()) && isValidId(itemId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'itemType', 'title', 'code', 'gradeLevel', 'subjectName', 'teacherName',
+          'hoursPerWeek', 'description', 'scope', 'status', 'linkedFileIds', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    // ─── Sensitive Data: Assessments & Supervisions ───────────────────────────
+    match /assessments/{assessmentId} {
+      allow get: if isValidId(assessmentId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+      allow list: if isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid);
+      allow create: if isEditorOrAbove() && isValidId(assessmentId) && isValidAssessment(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidAssessment(incoming()) && isValidId(assessmentId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'assessmentType', 'subjectName', 'gradeLevel', 'date', 'sourceFileName',
+          'uploadedByName', 'totalMurid', 'kkm', 'averageScore', 'highestScore', 'lowestScore',
+          'masteryRate', 'classBreakdown', 'evaluationNotes', 'followUpPlan', 'updatedAt'
+        ]);
+      allow delete: if isValidId(assessmentId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    match /supervisions/{supervisionId} {
+      allow get: if isValidId(supervisionId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+      allow list: if isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid);
+      allow create: if isEditorOrAbove() && isValidId(supervisionId) && isValidSupervision(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidSupervision(incoming()) && isValidId(supervisionId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherName', 'subjectName', 'className', 'date', 'observationType', 'focusArea',
+          'strengths', 'findings', 'recommendation', 'coachingPlan', 'followUpStatus', 'updatedAt'
+        ]);
+      allow delete: if isOwnerOrAdmin() && isValidId(supervisionId);
+    }
+
+    // ─── Files, Media & Smart Archive ─────────────────────────────────────────
+    match /files/{fileId} {
+      allow get: if isValidId(fileId) && isTeamMember()
+        && (existing().accessLevel != 'privat' || existing().ownerId == request.auth.uid || isOwner());
+      allow list: if isTeamMember()
+        && (existing().accessLevel != 'privat' || existing().ownerId == request.auth.uid || isOwner());
+      allow create: if isEditorOrAbove() && isValidId(fileId) && isValidFileAsset(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidFileAsset(incoming()) && isValidId(fileId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          ((isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'category', 'folder', 'format', 'sizeBytes', 'sourceType',
+              'storageMechanism', 'url', 'externalId', 'summary', 'tags', 'accessLevel',
+              'isFavorite', 'version', 'updatedAt'
+            ]))
+          || (isTeamMember() && existing().accessLevel != 'privat'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt']))
+        );
+      allow delete: if isValidId(fileId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));
+    }
+
+    // ─── Work Journal (supports private entries) ──────────────────────────────
+    match /journals/{journalId} {
+      allow get: if isValidId(journalId) && isTeamMember()
+        && (existing().isPrivate == false || existing().ownerId == request.auth.uid || isOwner());
+      allow list: if isTeamMember()
+        && (existing().isPrivate == false || existing().ownerId == request.auth.uid || isOwner());
+      allow create: if isEditorOrAbove() && isValidId(journalId) && isValidJournal(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidJournal(incoming()) && isValidId(journalId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isOwner())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'entryType', 'title', 'content', 'date', 'isPrivate', 'reminderDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(journalId) && (existing().ownerId == request.auth.uid || isOwner());
+    }
+
+    // ─── Reports & Document Approval Workflow ─────────────────────────────────
+    match /reports/{reportId} {
+      allow get: if isTeamMember() && isValidId(reportId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(reportId) && isValidReport(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status in ['draf', 'diajukan']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidReport(incoming()) && isValidId(reportId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'reportType', 'content', 'dataSources', 'status', 'reviewNotes',
+              'approvedByName', 'paperSize', 'orientation', 'updatedAt'
+            ]))
+          || (isEditorOrAbove() && existing().ownerId == request.auth.uid
+            && existing().status in ['draf', 'revisi']
+            && incoming().status in ['draf', 'diajukan']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'reportType', 'content', 'dataSources', 'status', 'paperSize', 'orientation', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(reportId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid && existing().status == 'draf'));
+    }
+
+    // ─── Publication Drafts (Approval Required Before Public) ─────────────────
+    match /publications_draft/{draftId} {
+      allow get: if isTeamMember() && isValidId(draftId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(draftId) && isValidPublicationDraft(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status in ['draf', 'pemeriksaan']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidPublicationDraft(incoming()) && isValidId(draftId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'excerpt', 'content', 'coverImageUrl', 'status', 'reviewNotes', 'updatedAt'
+            ]))
+          || (isEditorOrAbove() && existing().ownerId == request.auth.uid
+            && incoming().status in ['draf', 'pemeriksaan']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'excerpt', 'content', 'coverImageUrl', 'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(draftId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid && existing().status == 'draf'));
+    }
+
+    // ─── Download Center Items (Internal Workspace -> Public Publish) ─────────
+    match /download_items/{itemId} {
+      allow get: if isTeamMember() && isValidId(itemId);
+      allow list: if isTeamMember() && existing().academicYearId is string;
+      allow create: if isEditorOrAbove() && isValidId(itemId) && isValidDownloadItem(incoming())
+        && incoming().ownerId == request.auth.uid
+        && (incoming().status == 'draf' || (incoming().status == 'diterbitkan' && isOwnerOrAdmin()))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidDownloadItem(incoming()) && isValidId(itemId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwnerOrAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'category', 'sourceType', 'storageMechanism', 'url',
+              'externalId', 'fileName', 'mimeType', 'sizeBytes', 'fileDataUrl', 'content',
+              'docTemplateType', 'status', 'updatedAt'
+            ]))
+          || (isEditorOrAbove() && existing().ownerId == request.auth.uid
+            && incoming().status == 'draf'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'category', 'sourceType', 'storageMechanism', 'url',
+              'externalId', 'fileName', 'mimeType', 'sizeBytes', 'fileDataUrl', 'content',
+              'docTemplateType', 'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(itemId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid && existing().status == 'draf'));
+    }
+
+    // ─── Personal Quick Notes ─────────────────────────────────────────────────
+    match /quick_notes/{noteId} {
+      allow get: if isValidId(noteId) && isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isTeamMember() && isValidId(noteId) && isValidQuickNote(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidQuickNote(incoming()) && isValidId(noteId)
+        && isVerified() && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+      allow delete: if isValidId(noteId) && isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    // ─── Audit & Backup Logs ──────────────────────────────────────────────────
+    match /activity_logs/{logId} {
+      allow get: if isOwnerOrAdmin() && isValidId(logId);
+      allow list: if isOwnerOrAdmin() || (isTeamMember() && existing().actorUid == request.auth.uid);
+      allow create: if isTeamMember() && isValidId(logId) && isValidActivityLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /backup_logs/{logId} {
+      allow get: if isOwnerOrAdmin() && isValidId(logId);
+      allow list: if isOwnerOrAdmin();
+      allow create: if isOwnerOrAdmin() && isValidId(logId) && isValidBackupLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

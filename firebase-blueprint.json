@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna internal dan peran akses tim akademik Lentera Akademik 97.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "editor", "viewer"] },
+        "active": { "type": "boolean" },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Undangan email untuk anggota tim akademik baru.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "editor", "viewer"] },
+        "status": { "type": "string", "enum": ["menunggu", "diterima", "dicabut"] },
+        "invitedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "status", "invitedByUid", "createdAt", "updatedAt"]
+    },
+    "AcademicYear": {
+      "title": "AcademicYear",
+      "description": "Periode Tahun Pelajaran sekolah.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 30 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["aktif", "arsip", "terkunci"] },
+        "isCurrent": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "startDate", "endDate", "status", "isCurrent", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Semester": {
+      "title": "Semester",
+      "description": "Periode Semester di dalam suatu Tahun Pelajaran.",
+      "type": "object",
+      "properties": {
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "enum": ["Semester 1", "Semester 2"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["aktif", "arsip", "terkunci"] },
+        "isCurrent": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["academicYearId", "name", "startDate", "endDate", "status", "isCurrent", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AcademicProgram": {
+      "title": "AcademicProgram",
+      "description": "Program kerja akademik SMP Negeri 97 Jakarta.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "background": { "type": "string", "maxLength": 2000 },
+        "objective": { "type": "string", "maxLength": 1500 },
+        "targetAudience": { "type": "string", "maxLength": 300 },
+        "indicators": { "type": "string", "maxLength": 1500 },
+        "targetValue": { "type": "string", "maxLength": 500 },
+        "scheduleStart": { "type": "string", "maxLength": 20 },
+        "scheduleEnd": { "type": "string", "maxLength": 20 },
+        "picName": { "type": "string", "maxLength": 120 },
+        "budget": { "type": "number" },
+        "status": { "type": "string", "enum": ["belum_dimulai", "sedang_berjalan", "menunggu", "selesai", "ditunda", "dibatalkan"] },
+        "progress": { "type": "number" },
+        "challenges": { "type": "string", "maxLength": 1500 },
+        "solutions": { "type": "string", "maxLength": 1500 },
+        "evaluation": { "type": "string", "maxLength": 2000 },
+        "followUp": { "type": "string", "maxLength": 1500 },
+        "linkedFileIds": { "type": "array" },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status", "progress", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Agenda pada Kalender Akademik.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "date": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "location": { "type": "string", "maxLength": 200 },
+        "picName": { "type": "string", "maxLength": 120 },
+        "participants": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["direncanakan", "berjalan", "selesai", "ditunda"] },
+        "recurrence": { "type": "string", "enum": ["tidak", "mingguan", "bulanan"] },
+        "programId": { "type": "string", "maxLength": 128 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "category", "status", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AcademicTask": {
+      "title": "AcademicTask",
+      "description": "Tugas dan tindak lanjut tim akademik.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "assigneeName": { "type": "string", "maxLength": 120 },
+        "assigneeEmail": { "type": "string", "maxLength": 200 },
+        "assignerName": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "enum": ["rendah", "sedang", "tinggi", "mendesak"] },
+        "status": { "type": "string", "enum": ["belum", "dikerjakan", "pemeriksaan", "selesai", "terlambat"] },
+        "programId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "dueDate", "priority", "status", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "CurriculumItem": {
+      "title": "CurriculumItem",
+      "description": "Data kurikulum, mata pelajaran, guru, pembagian tugas mengajar, jadwal, CP/ATP, dan perangkat.",
+      "type": "object",
+      "properties": {
+        "itemType": { "type": "string", "enum": ["ksp", "struktur", "kalender_pendidikan", "mapel", "guru", "pembagian_tugas", "jadwal", "cp", "atp", "perangkat", "kebijakan", "perubahan"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "code": { "type": "string", "maxLength": 50 },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "hoursPerWeek": { "type": "number" },
+        "description": { "type": "string", "maxLength": 3000 },
+        "scope": { "type": "string", "enum": ["berkelanjutan", "tahunan", "semesteran"] },
+        "status": { "type": "string", "enum": ["aktif", "draf", "arsip"] },
+        "linkedFileIds": { "type": "array" },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "title", "scope", "status", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AssessmentRecord": {
+      "title": "AssessmentRecord",
+      "description": "Data dan hasil analisis asesmen akademik yang diimpor dari Excel atau dicatat secara resmi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "assessmentType": { "type": "string", "enum": ["formatif", "sumatif", "asas", "tka"] },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "gradeLevel": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 20 },
+        "sourceFileName": { "type": "string", "maxLength": 200 },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "totalMurid": { "type": "number" },
+        "kkm": { "type": "number" },
+        "averageScore": { "type": "number" },
+        "highestScore": { "type": "number" },
+        "lowestScore": { "type": "number" },
+        "masteryRate": { "type": "number" },
+        "classBreakdown": { "type": "array" },
+        "evaluationNotes": { "type": "string", "maxLength": 2500 },
+        "followUpPlan": { "type": "string", "maxLength": 2500 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "assessmentType", "subjectName", "gradeLevel", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SupervisionRecord": {
+      "title": "SupervisionRecord",
+      "description": "Catatan pemantauan dan supervisi guru (akses khusus/sensitif).",
+      "type": "object",
+      "properties": {
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 20 },
+        "observationType": { "type": "string", "enum": ["observasi_kelas", "telaah_perangkat", "pendampingan", "kombel"] },
+        "focusArea": { "type": "string", "maxLength": 300 },
+        "strengths": { "type": "string", "maxLength": 2000 },
+        "findings": { "type": "string", "maxLength": 2000 },
+        "recommendation": { "type": "string", "maxLength": 2000 },
+        "coachingPlan": { "type": "string", "maxLength": 2000 },
+        "followUpStatus": { "type": "string", "enum": ["dijadwalkan", "berjalan", "selesai"] },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherName", "date", "observationType", "followUpStatus", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "FileAsset": {
+      "title": "FileAsset",
+      "description": "Metadata file, media eksternal, tautan Google Drive, YouTube, dan Arsip Digital.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "folder": { "type": "string", "maxLength": 100 },
+        "format": { "type": "string", "maxLength": 40 },
+        "sizeBytes": { "type": "number" },
+        "sourceType": { "type": "string", "enum": ["lokal", "gdrive", "youtube", "url"] },
+        "storageMechanism": { "type": "string", "enum": ["tautan_eksternal", "internal", "sinkronisasi"] },
+        "url": { "type": "string", "maxLength": 1000 },
+        "externalId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "tags": { "type": "array" },
+        "accessLevel": { "type": "string", "enum": ["internal", "terbatas", "privat", "publik"] },
+        "isFavorite": { "type": "boolean" },
+        "version": { "type": "number" },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "sourceType", "storageMechanism", "accessLevel", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WorkJournal": {
+      "title": "WorkJournal",
+      "description": "Entri Buku Kerja Wakasek Akademik (mendukung catatan privat).",
+      "type": "object",
+      "properties": {
+        "entryType": { "type": "string", "enum": ["jurnal", "kegiatan", "rapat", "keputusan", "arahan", "masalah", "tindak_lanjut", "pribadi", "penting", "pengingat"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "date": { "type": "string", "maxLength": 20 },
+        "isPrivate": { "type": "boolean" },
+        "reminderDate": { "type": "string", "maxLength": 20 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryType", "title", "content", "date", "isPrivate", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ReportDocument": {
+      "title": "ReportDocument",
+      "description": "Dokumen Studio Laporan dan alur Persetujuan Dokumen.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 250 },
+        "reportType": { "type": "string", "maxLength": 80 },
+        "content": { "type": "string", "maxLength": 30000 },
+        "dataSources": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["draf", "diajukan", "pemeriksaan", "revisi", "disetujui", "diterbitkan", "diarsipkan"] },
+        "reviewNotes": { "type": "string", "maxLength": 2000 },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "paperSize": { "type": "string", "maxLength": 20 },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "reportType", "content", "status", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PublicationDraft": {
+      "title": "PublicationDraft",
+      "description": "Draf konten publikasi akademik internal sebelum disetujui.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["profil", "program_unggulan", "inovasi", "dokumentasi", "capaian", "prestasi", "berita"] },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 15000 },
+        "coverImageUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["draf", "pemeriksaan", "disetujui", "diterbitkan", "diarsipkan"] },
+        "reviewNotes": { "type": "string", "maxLength": 1500 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "academicYearId": { "type": "string", "maxLength": 128 },
+        "semesterId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "excerpt", "content", "status", "academicYearId", "semesterId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PublicPublication": {
+      "title": "PublicPublication",
+      "description": "Konten publik yang telah disetujui dan diterbitkan (tanpa data pribadi/internal).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["profil", "program_unggulan", "inovasi", "dokumentasi", "capaian", "prestasi", "berita"] },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 15000 },
+        "coverImageUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["diterbitkan"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "academicYearLabel": { "type": "string", "maxLength": 30 },
+        "authorUnit": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["title", "category", "excerpt", "content", "status", "publishedAt", "ownerId"]
+    },
+    "QuickNote": {
+      "title": "QuickNote",
+      "description": "Catatan cepat pribadi pengguna.",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string", "maxLength": 2000 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["content", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Riwayat aktivitas tim akademik.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 80 },
+        "module": { "type": "string", "maxLength": 80 },
+        "targetTitle": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "module", "targetTitle", "createdAt"]
+    },
+    "BackupLog": {
+      "title": "BackupLog",
+      "description": "Riwayat ekspor dan pencadangan data.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "scope": { "type": "string", "maxLength": 120 },
+        "itemCount": { "type": "number" },
+        "format": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "scope", "itemCount", "format", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna internal dan peran RBAC."
+    },
+    "/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Undangan email anggota tim akademik."
+    },
+    "/academic_years/{yearId}": {
+      "schema": { "$ref": "#/entities/AcademicYear" },
+      "description": "Daftar Tahun Pelajaran lintas periode."
+    },
+    "/semesters/{semesterId}": {
+      "schema": { "$ref": "#/entities/Semester" },
+      "description": "Daftar Semester pada setiap Tahun Pelajaran."
+    },
+    "/programs/{programId}": {
+      "schema": { "$ref": "#/entities/AcademicProgram" },
+      "description": "Program kerja akademik."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Agenda pada Kalender Akademik."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AcademicTask" },
+      "description": "Tugas dan tindak lanjut tim akademik."
+    },
+    "/curriculum_items/{itemId}": {
+      "schema": { "$ref": "#/entities/CurriculumItem" },
+      "description": "Dokumen dan master data pengelolaan kurikulum."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentRecord" },
+      "description": "Data hasil asesmen dan evaluasi."
+    },
+    "/supervisions/{supervisionId}": {
+      "schema": { "$ref": "#/entities/SupervisionRecord" },
+      "description": "Catatan pemantauan guru (sensitif)."
+    },
+    "/files/{fileId}": {
+      "schema": { "$ref": "#/entities/FileAsset" },
+      "description": "Pusat File, media eksternal, dan Arsip Digital."
+    },
+    "/journals/{journalId}": {
+      "schema": { "$ref": "#/entities/WorkJournal" },
+      "description": "Buku Kerja Wakasek Akademik."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportDocument" },
+      "description": "Studio Laporan dan alur persetujuan dokumen."
+    },
+    "/publications_draft/{draftId}": {
+      "schema": { "$ref": "#/entities/PublicationDraft" },
+      "description": "Draf publikasi akademik internal."
+    },
+    "/public_publications/{pubId}": {
+      "schema": { "$ref": "#/entities/PublicPublication" },
+      "description": "Publikasi akademik yang sudah disetujui untuk umum."
+    },
+    "/quick_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/QuickNote" },
+      "description": "Catatan cepat pribadi pengguna."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Riwayat aktivitas tim akademik."
+    },
+    "/backup_logs/{logId}": {
+      "schema": { "$ref": "#/entities/BackupLog" },
+      "description": "Riwayat pencadangan dan ekspor data."
+    }
+  }
+}

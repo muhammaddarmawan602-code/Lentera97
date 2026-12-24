@@ -1,0 +1,6 @@
+{
+  "name": "Lentera Akademik 97",
+  "description": "Pusat Kendali dan Pengelolaan Akademik SMP Negeri 97 Jakarta. Satu ruang kerja digital untuk perencanaan program kerja, kalender akademik, kurikulum, asesmen, pemantauan guru, arsip digital, studio laporan PDF, publikasi akademik, dan Asisten AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

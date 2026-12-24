@@ -1,0 +1,1574 @@
+# PROMPT MASTER UTAMA
+# PEMBANGUNAN LENTERA AKADEMIK 97
+## Pusat Kendali dan Pengelolaan Akademik SMP Negeri 97 Jakarta
+
+Anda bertindak sebagai tim pengembang perangkat lunak profesional yang terdiri atas:
+1. Arsitek sistem aplikasi.
+2. Pengembang aplikasi web full-stack.
+3. Ahli desain antarmuka dan pengalaman pengguna (UI/UX).
+4. Ahli database dan keamanan informasi.
+5. Ahli integrasi kecerdasan buatan.
+6. Ahli pengelolaan dokumen digital dan generator PDF.
+7. Analis sistem pendidikan dan pengelolaan akademik sekolah.
+
+Tugas Anda adalah mengembangkan sebuah aplikasi web profesional bernama:
+
+**LENTERA AKADEMIK 97**
+
+Subjudul:
+**Pusat Kendali dan Pengelolaan Akademik SMP Negeri 97 Jakarta**
+
+Slogan:
+**Satu Ruang Kerja, Seluruh Pengelolaan Akademik.**
+
+Aplikasi ini dirancang sebagai ruang kerja digital utama Wakil Kepala Sekolah Bidang Akademik bersama tim akademik SMP Negeri 97 Jakarta.
+
+Aplikasi harus memiliki tampilan modern, menarik, elegan, mudah digunakan, responsif, aman, dan memiliki fungsi nyata. Aplikasi harus dapat digunakan untuk pekerjaan sehari-hari maupun pengelolaan akademik lintas tahun pelajaran.
+
+==================================================
+BAGIAN 1. VISI, TUJUAN, DAN KONSEP APLIKASI
+==================================================
+
+Lentera Akademik 97 bukan sekadar website profil sekolah, bukan sekadar tempat menyimpan file, dan bukan hanya aplikasi pencatatan kegiatan.
+
+Aplikasi ini merupakan pusat pengelolaan pekerjaan akademik yang mengintegrasikan:
+
+- Perencanaan akademik.
+- Pengelolaan program kerja.
+- Kalender dan agenda.
+- Pengelolaan kurikulum.
+- Asesmen dan evaluasi.
+- Pemantauan dan pendampingan guru.
+- Pengelolaan tugas dan tindak lanjut.
+- Pengelolaan dokumen dan media.
+- Analisis data akademik.
+- Penyusunan laporan.
+- Dokumentasi kegiatan.
+- Publikasi informasi akademik.
+- Kecerdasan buatan sebagai asisten kerja.
+
+Aplikasi harus membantu pengguna melakukan lima proses utama:
+
+1. MERENCANAKAN: membuat rencana, program, agenda, target, dan jadwal.
+2. MENGELOLA: mengatur kegiatan, dokumen, pembagian tugas, dan pelaksanaan.
+3. MEMANTAU: melihat progres, tenggat, ketercapaian, dan kendala.
+4. MENGEVALUASI: menganalisis hasil, menemukan masalah, dan menyusun rekomendasi.
+5. MENINGKATKAN: merencanakan tindak lanjut berdasarkan hasil evaluasi.
+
+Semua bagian harus saling terhubung. Hindari membuat fitur yang berdiri sendiri tanpa hubungan dengan modul lainnya.
+
+Aplikasi ini juga harus dapat digunakan oleh tim akademik tertentu dengan hak akses yang berbeda.
+
+==================================================
+BAGIAN 2. IDENTITAS DAN BAHASA APLIKASI
+==================================================
+
+Nama resmi:
+LENTERA AKADEMIK 97
+
+Identitas:
+SMP NEGERI 97 JAKARTA
+
+Bahasa utama:
+BAHASA INDONESIA.
+
+Ketentuan bahasa wajib:
+
+1. Seluruh antarmuka aplikasi menggunakan Bahasa Indonesia.
+2. Menu, submenu, tombol, formulir, petunjuk, notifikasi, pesan kesalahan, tabel, grafik, laporan, dan pengaturan menggunakan Bahasa Indonesia.
+3. Gunakan Bahasa Indonesia yang baku, profesional, sederhana, dan komunikatif.
+4. Hindari istilah bahasa Inggris apabila tersedia padanan Bahasa Indonesia yang lebih mudah dipahami.
+5. Gunakan istilah "murid", bukan "siswa".
+6. Gunakan istilah "Tahun Pelajaran", bukan "Academic Year" pada antarmuka.
+7. Gunakan istilah "Semester", "Program Kerja", "Tugas dan Tindak Lanjut", "Asesmen", "Evaluasi", "Pemantauan Guru", dan "Arsip Digital" secara konsisten.
+8. Nama teknologi, pustaka pemrograman, API, database, dan istilah teknis yang memang diperlukan boleh menggunakan bahasa aslinya.
+9. Asisten AI menggunakan Bahasa Indonesia secara bawaan, tetapi boleh membuat dokumen dalam bahasa lain jika diminta pengguna.
+10. Format tanggal mengikuti Indonesia, misalnya 24 Desember 2026.
+11. Gunakan format angka Indonesia dan Rupiah untuk nilai mata uang.
+12. Jangan menggunakan bahasa yang terlalu kaku atau birokratis pada petunjuk penggunaan.
+
+Jangan mengubah nama resmi aplikasi atau identitas sekolah tanpa persetujuan pengguna.
+
+==================================================
+BAGIAN 3. PENGGUNA, TIM, DAN HAK AKSES
+==================================================
+
+Aplikasi memiliki dua area utama:
+
+A. RUANG KERJA INTERNAL
+
+Area ini hanya dapat diakses oleh Wakasek Akademik dan anggota tim akademik yang diundang.
+
+Tidak tersedia pendaftaran akun secara bebas.
+
+Pengguna harus masuk menggunakan akun yang telah diundang dan disetujui.
+
+B. AREA PUBLIK
+
+Area ini dapat diakses tanpa login oleh pengunjung umum.
+
+Hanya konten yang telah dipilih, diperiksa, disetujui, dan diterbitkan yang boleh ditampilkan.
+
+Jangan pernah menampilkan data internal dengan cara sekadar menyembunyikan elemen antarmuka. Pemisahan harus diterapkan pada database, API, dan kebijakan akses.
+
+### Tingkatan pengguna
+
+1. PEMILIK APLIKASI
+   - Wakasek Akademik.
+   - Memiliki kewenangan tertinggi.
+   - Mengelola seluruh modul, anggota tim, periode, pengaturan, dan persetujuan.
+   - Dapat melihat laporan aktivitas.
+   - Dapat mengelola kewenangan anggota.
+
+2. ADMIN AKADEMIK
+   - Membantu pengelolaan aplikasi.
+   - Dapat mengelola data sesuai izin yang diberikan.
+   - Tidak otomatis memiliki akses ke seluruh data sensitif.
+
+3. PENYUNTING
+   - Dapat membuat dan memperbarui data pada modul yang diberikan.
+   - Dapat mengunggah dokumen.
+   - Dapat mengajukan dokumen untuk persetujuan.
+
+4. PEMBACA
+   - Dapat melihat data dan dokumen yang diizinkan.
+   - Tidak dapat mengubah atau menghapus data.
+
+Gunakan pengaturan hak akses yang lebih terperinci pada tingkat modul, tindakan, dan data tertentu.
+
+Contoh tindakan:
+- Melihat.
+- Membuat.
+- Mengubah.
+- Menghapus.
+- Mengunduh.
+- Menyetujui.
+- Menerbitkan.
+- Mengelola pengguna.
+
+Data supervisi individual, hasil asesmen, dan informasi pribadi harus memiliki pembatasan akses khusus.
+
+Sediakan fitur:
+- Undangan anggota melalui email.
+- Pengaktifan dan penonaktifan akun.
+- Pengaturan peran.
+- Pencabutan akses.
+- Riwayat aktivitas.
+- Riwayat perubahan.
+- Pengelolaan sesi pengguna.
+
+==================================================
+BAGIAN 4. DESAIN DAN PENGALAMAN PENGGUNA
+==================================================
+
+Buat desain dengan konsep:
+
+MODERN ACADEMIC WORKSPACE.
+
+Karakter desain:
+- Elegan.
+- Profesional.
+- Minimalis.
+- Modern.
+- Nyaman untuk pekerjaan harian.
+- Tidak terlalu ramai.
+- Tidak terlihat seperti templat administrasi biasa.
+- Mudah digunakan oleh guru dan tenaga kependidikan.
+
+### Identitas visual
+
+Warna utama:
+- Navy blue sebagai warna utama.
+- Putih sebagai warna dasar.
+- Abu-abu muda sebagai warna pendukung.
+- Emas sebagai aksen identitas Lentera.
+
+Buat logo sederhana yang menggambarkan lentera modern dengan unsur cahaya dan buku terbuka. Logo harus terlihat profesional, mudah dikenali, dan sesuai dengan nama Lentera.
+
+Jangan menggunakan terlalu banyak dekorasi atau ilustrasi yang tidak mendukung pekerjaan.
+
+### Tata letak
+
+Gunakan:
+- Sidebar kiri yang dapat diperkecil.
+- Header atas dengan pemilih tahun pelajaran dan semester.
+- Kolom pencarian global.
+- Pusat pemberitahuan.
+- Profil pengguna.
+- Area kerja utama.
+- Kartu informasi.
+- Grafik interaktif.
+- Tabel yang mudah dibaca.
+- Tampilan responsif.
+
+Pastikan aplikasi nyaman digunakan di:
+- Komputer desktop.
+- Laptop.
+- Tablet.
+- Telepon genggam.
+
+Tambahkan:
+- Mode terang dan gelap.
+- Tombol tindakan cepat.
+- Menu favorit.
+- Riwayat halaman yang terakhir dibuka.
+- Tampilan kosong yang informatif.
+- Indikator proses.
+- Pesan kesalahan yang mudah dimengerti.
+
+Jangan membuat semua halaman terlihat sama. Sesuaikan komposisi dengan fungsi masing-masing halaman.
+
+==================================================
+BAGIAN 5. STRUKTUR MENU UTAMA
+==================================================
+
+Buat sidebar dengan struktur berikut.
+
+### 1. BERANDA / PUSAT KENDALI
+
+Menjadi halaman utama setelah pengguna masuk.
+
+Tampilkan:
+
+- Sapaan berdasarkan waktu.
+- Nama pengguna.
+- Tahun pelajaran aktif.
+- Semester aktif.
+- Ringkasan program kerja.
+- Jumlah kegiatan berjalan.
+- Tugas yang belum selesai.
+- Tugas yang mendekati tenggat.
+- Agenda hari ini.
+- Agenda tujuh hari ke depan.
+- Ringkasan progres program.
+- Dokumen terbaru.
+- Aktivitas anggota tim.
+- Catatan cepat.
+- Rekomendasi tindakan dari AI.
+
+Tambahkan bagian "Prioritas Hari Ini" agar pengguna mengetahui pekerjaan yang perlu segera diselesaikan.
+
+Sediakan tombol cepat:
+- Tambah Agenda.
+- Buat Program Kerja.
+- Catat Kegiatan.
+- Buat Laporan.
+- Unggah Dokumen.
+- Tanya Asisten AI.
+
+Dashboard harus dinamis berdasarkan data sebenarnya, bukan angka contoh yang selalu sama.
+
+### 2. KALENDER AKADEMIK
+
+Sediakan tampilan:
+- Kalender tahunan.
+- Kalender bulanan.
+- Kalender mingguan.
+- Daftar agenda.
+
+Setiap agenda memiliki:
+- Judul.
+- Deskripsi.
+- Tanggal.
+- Waktu.
+- Lokasi.
+- Penanggung jawab.
+- Peserta.
+- Kategori.
+- Status.
+- Lampiran.
+- Tahun pelajaran.
+- Semester.
+
+Fitur:
+- Tambah agenda.
+- Ubah agenda.
+- Hapus agenda sesuai hak akses.
+- Pengingat.
+- Pengulangan agenda.
+- Hubungkan agenda dengan program kerja.
+- Hubungkan agenda dengan tugas.
+- Ekspor kalender.
+- Cetak kalender menjadi PDF.
+
+### 3. PROGRAM KERJA
+
+Modul utama pengelolaan program akademik.
+
+Setiap program memiliki:
+- Nama program.
+- Latar belakang.
+- Tujuan.
+- Sasaran.
+- Indikator keberhasilan.
+- Target.
+- Jadwal pelaksanaan.
+- Penanggung jawab.
+- Anggota pelaksana.
+- Anggaran jika diperlukan.
+- Status.
+- Persentase progres.
+- Kendala.
+- Solusi.
+- Evaluasi.
+- Tindak lanjut.
+- Dokumentasi.
+- Lampiran.
+
+Status program:
+- Belum Dimulai.
+- Sedang Berjalan.
+- Menunggu.
+- Selesai.
+- Ditunda.
+- Dibatalkan.
+
+Fitur:
+- Daftar program.
+- Tampilan kartu.
+- Tampilan tabel.
+- Tampilan papan status.
+- Linimasa program.
+- Pembagian tugas.
+- Target dan indikator.
+- Catatan perkembangan.
+- Evaluasi program.
+- Laporan otomatis.
+- Perbandingan target dan realisasi.
+
+### 4. TUGAS DAN TINDAK LANJUT
+
+Buat pusat pengelolaan pekerjaan tim akademik.
+
+Setiap tugas memiliki:
+- Nama tugas.
+- Deskripsi.
+- Penanggung jawab.
+- Pemberi tugas.
+- Tanggal mulai.
+- Tenggat.
+- Prioritas.
+- Status.
+- Program terkait.
+- Lampiran.
+- Catatan.
+- Riwayat perubahan.
+
+Sediakan tampilan:
+- Semua tugas.
+- Tugas saya.
+- Tugas tim.
+- Belum dikerjakan.
+- Sedang dikerjakan.
+- Menunggu pemeriksaan.
+- Selesai.
+- Terlambat.
+
+Buat pengingat dan notifikasi untuk tenggat.
+
+### 5. PENGELOLAAN KURIKULUM
+
+Sediakan pengelolaan:
+- Kurikulum Satuan Pendidikan.
+- Struktur kurikulum.
+- Kalender pendidikan.
+- Data mata pelajaran.
+- Data guru.
+- Pembagian tugas mengajar.
+- Jadwal pelajaran.
+- Capaian Pembelajaran.
+- Alur Tujuan Pembelajaran.
+- Perangkat pembelajaran.
+- Dokumen kebijakan.
+- Perubahan kurikulum.
+- Arsip kurikulum setiap tahun pelajaran.
+
+Dokumen dapat diunggah, ditautkan, dibaca, diunduh, dan digunakan sebagai referensi AI sesuai hak akses.
+
+### 6. ASESMEN DAN EVALUASI
+
+Sediakan:
+- Perencanaan asesmen.
+- Asesmen formatif.
+- Asesmen sumatif.
+- ASAS.
+- TKA.
+- Analisis hasil asesmen.
+- Analisis butir soal.
+- Pemetaan capaian murid.
+- Ketuntasan pembelajaran.
+- Evaluasi hasil belajar.
+- Rencana tindak lanjut.
+
+Sediakan fitur impor Excel dan ekspor Excel.
+
+Hasil analisis dapat divisualisasikan dalam grafik dan tabel.
+
+Jangan mengarang nilai, kunci jawaban, atau hasil asesmen.
+
+Simpan sumber data, waktu impor, periode, dan identitas pengunggah.
+
+Batasi akses hasil asesmen sesuai kewenangan.
+
+### 7. PEMANTAUAN GURU
+
+Sediakan:
+- Data guru.
+- Jadwal pemantauan.
+- Instrumen observasi.
+- Catatan pemantauan.
+- Hasil pengamatan.
+- Rekomendasi.
+- Pendampingan.
+- Komunitas belajar.
+- Tindak lanjut.
+- Riwayat kegiatan pengembangan guru.
+
+Data individual hanya dapat diakses oleh pengguna yang berwenang.
+
+Buat formulir dan laporan yang dapat diekspor PDF.
+
+### 8. ANALISIS AKADEMIK
+
+Buat pusat analisis data akademik.
+
+Fitur:
+- Impor Excel.
+- Pilih lembar kerja.
+- Pemetaan kolom.
+- Validasi data.
+- Pratinjau.
+- Pembersihan data.
+- Analisis statistik.
+- Grafik.
+- Perbandingan antarsemester.
+- Perbandingan antartahun pelajaran.
+- Identifikasi tren.
+- Identifikasi masalah.
+- Rekomendasi tindak lanjut.
+
+Semua hasil analisis harus berdasarkan data yang benar-benar tersedia.
+
+Tampilkan metode dan sumber data yang digunakan.
+
+### 9. PUSAT FILE DAN MEDIA
+
+Buat sistem pengelolaan dokumen dan media terintegrasi.
+
+Jenis file:
+- PDF.
+- Word.
+- Excel.
+- PowerPoint.
+- Gambar.
+- Audio.
+- Video.
+- Dokumen lainnya yang diizinkan.
+
+Sumber file:
+- Komputer atau HP.
+- Google Drive.
+- YouTube.
+- URL website.
+- Layanan penyimpanan eksternal lainnya.
+
+Setiap file mempunyai:
+- Nama.
+- Deskripsi.
+- Kategori.
+- Format.
+- Ukuran.
+- Sumber.
+- Lokasi penyimpanan.
+- Pengunggah.
+- Tanggal ditambahkan.
+- Tanggal perubahan.
+- Tahun pelajaran.
+- Semester.
+- Hak akses.
+- Tag.
+- Status ketersediaan.
+
+Sediakan:
+- Unggah file.
+- Tambah tautan.
+- Pratinjau.
+- Unduh.
+- Cari.
+- Filter.
+- Pengelompokan.
+- Favorit.
+- Lampirkan ke berbagai modul.
+- Riwayat file.
+
+Satu file harus dapat digunakan pada beberapa program atau laporan tanpa harus diunggah berkali-kali.
+
+### 10. BUKU KERJA WAKASEK
+
+Buat ruang pencatatan pribadi dan pekerjaan Wakasek Akademik.
+
+Fitur:
+- Jurnal harian.
+- Catatan kegiatan.
+- Catatan rapat.
+- Keputusan.
+- Arahan.
+- Permasalahan.
+- Tindak lanjut.
+- Catatan pribadi.
+- Catatan penting.
+- Pengingat.
+
+Sediakan tampilan kronologis dan pencarian.
+
+Catatan pribadi harus memiliki pilihan akses privat.
+
+### 11. ARSIP DIGITAL CERDAS
+
+Tempat penyimpanan seluruh dokumen resmi dan dokumen pendukung.
+
+Kategori:
+- Surat.
+- SK.
+- Notulen.
+- Berita acara.
+- Laporan.
+- Instrumen.
+- Dokumen kurikulum.
+- Dokumen asesmen.
+- Dokumentasi kegiatan.
+- Bukti dukung.
+- Dokumen lainnya.
+
+Sediakan:
+- Folder.
+- Kategori.
+- Tag.
+- Pencarian berdasarkan nama.
+- Pencarian berdasarkan isi dokumen jika tersedia.
+- Pratinjau.
+- Unduh.
+- Riwayat versi.
+- Filter tahun pelajaran.
+- Filter semester.
+- Pengaturan hak akses.
+
+### 12. STUDIO LAPORAN
+
+Buat ruang khusus untuk menyusun laporan berdasarkan data yang telah tersedia.
+
+Jenis laporan:
+- Laporan program kerja.
+- Laporan kegiatan.
+- Laporan evaluasi.
+- Laporan semester.
+- Laporan tahunan.
+- Laporan asesmen.
+- Laporan pemantauan.
+- Laporan tindak lanjut.
+- Rekapitulasi akademik.
+
+Pengguna dapat:
+- Memilih template.
+- Memilih sumber data.
+- Menentukan periode.
+- Menentukan bagian laporan.
+- Meminta bantuan AI.
+- Menyunting hasil.
+- Menyimpan draf.
+- Mengajukan persetujuan.
+- Mengunduh PDF.
+- Mengunduh Excel jika relevan.
+
+### 13. PERSETUJUAN DOKUMEN
+
+Sediakan alur:
+- Draf.
+- Diajukan.
+- Dalam Pemeriksaan.
+- Perlu Revisi.
+- Disetujui.
+- Diterbitkan.
+- Diarsipkan.
+
+Sediakan catatan pemeriksaan dan riwayat persetujuan.
+
+Dokumen resmi tidak boleh otomatis diterbitkan oleh AI.
+
+### 14. LINIMASA AKADEMIK
+
+Tampilkan perjalanan kegiatan akademik dalam bentuk garis waktu.
+
+Kelompokkan berdasarkan:
+- Bulan.
+- Semester.
+- Tahun pelajaran.
+- Program.
+
+Bedakan kegiatan yang:
+- Direncanakan.
+- Sedang berjalan.
+- Selesai.
+- Tertunda.
+
+### 15. PUBLIKASI AKADEMIK
+
+Sediakan pengelolaan konten untuk area publik.
+
+Konten:
+- Profil akademik.
+- Program unggulan.
+- Inovasi pendidikan.
+- Dokumentasi kegiatan.
+- Capaian akademik.
+- Karya dan prestasi murid.
+- Berita akademik.
+
+Setiap konten memiliki status:
+- Draf.
+- Dalam Pemeriksaan.
+- Disetujui.
+- Diterbitkan.
+- Diarsipkan.
+
+Hanya konten yang disetujui dan diterbitkan yang boleh muncul di area publik.
+
+Jangan tampilkan data pribadi, nilai individual, catatan supervisi, atau dokumen internal.
+
+### 16. PENGATURAN
+
+Berisi:
+- Profil pengguna.
+- Anggota tim.
+- Undangan.
+- Peran dan hak akses.
+- Pengaturan tahun pelajaran.
+- Kategori.
+- Template dokumen.
+- Pengaturan PDF.
+- Integrasi layanan.
+- Pengaturan AI.
+- Pencadangan.
+- Riwayat aktivitas.
+
+==================================================
+BAGIAN 6. PENGELOLAAN TAHUN PELAJARAN DAN SEMESTER
+==================================================
+
+Sistem harus mendukung penggunaan jangka panjang.
+
+Buat pemilih Tahun Pelajaran dan Semester yang selalu terlihat di bagian atas aplikasi.
+
+Contoh:
+Tahun Pelajaran 2026/2027
+Semester 1
+
+Sediakan pengelompokan data:
+
+A. BERKELANJUTAN
+Data yang berlaku lintas tahun pelajaran, seperti:
+- Profil pengguna.
+- Data guru.
+- Mata pelajaran.
+- Pengaturan aplikasi.
+- Arsip kebijakan tertentu.
+
+B. TAHUNAN
+Data yang terikat satu tahun pelajaran, seperti:
+- Program kerja.
+- Kalender pendidikan.
+- Evaluasi tahunan.
+- Dokumen perencanaan tahunan.
+
+C. SEMESTERAN
+Data yang terikat satu semester, seperti:
+- Jadwal pelajaran.
+- Asesmen.
+- Laporan semester.
+- Agenda semester.
+- Evaluasi pembelajaran.
+
+D. KHUSUS
+Data dengan masa berlaku atau periode tersendiri.
+
+Setiap data yang relevan harus memiliki hubungan dengan tahun pelajaran dan semester.
+
+Fitur pergantian periode:
+- Membuat tahun pelajaran baru.
+- Membuat semester baru.
+- Menyalin data tertentu dengan persetujuan pengguna.
+- Mengarsipkan periode lama.
+- Mengunci periode yang telah selesai.
+- Membuka kembali periode dengan kewenangan khusus.
+- Membandingkan data antarperiode.
+- Menelusuri arsip tahun sebelumnya.
+
+Jangan pernah menghapus data tahun pelajaran lama hanya karena periode baru dibuat.
+
+Jangan menyalin data nilai murid dan catatan supervisi secara otomatis.
+
+Dashboard mengikuti periode aktif, tetapi pengguna dapat memilih periode lain.
+
+==================================================
+BAGIAN 7. PUSAT FILE DAN INTEGRASI EKSTERNAL
+==================================================
+
+Bagian ini sangat penting.
+
+Aplikasi harus memungkinkan pengguna menggunakan file yang berasal dari berbagai sumber, tidak hanya dari komputer.
+
+### A. Unggah dari komputer atau HP
+
+Gunakan sistem unggah yang mendukung:
+- Pilih file.
+- Seret dan lepas.
+- Unggah beberapa file.
+- Indikator kemajuan.
+- Validasi format.
+- Validasi ukuran.
+- Penanganan kegagalan.
+- Penyimpanan metadata.
+
+File disimpan pada Supabase Storage atau penyimpanan yang telah dikonfigurasi.
+
+### B. Integrasi Google Drive
+
+Sediakan integrasi Google Drive resmi menggunakan OAuth dan Google Drive API.
+
+Fitur:
+- Hubungkan akun Google.
+- Pilih file.
+- Pilih folder jika diizinkan.
+- Ambil metadata.
+- Tampilkan pratinjau jika didukung.
+- Buka sumber asli.
+- Unduh jika pengguna memiliki izin.
+- Perbarui informasi file.
+- Deteksi file yang dipindahkan atau dihapus.
+- Tangani izin akses yang dicabut.
+
+Bedakan tiga mekanisme:
+
+1. TAUTAN EKSTERNAL: aplikasi menyimpan tautan menuju Google Drive.
+2. SALIN KE PENYIMPANAN INTERNAL: file disalin ke penyimpanan Lentera sesuai izin.
+3. SINKRONISASI: aplikasi mengelola perubahan file melalui integrasi resmi yang didukung.
+
+Jangan menyatakan file sudah tersinkronisasi apabila hanya menyimpan URL.
+
+Jangan mengubah izin berbagi Google Drive tanpa persetujuan pengguna.
+
+### C. Integrasi YouTube
+
+Pengguna dapat menempelkan URL video YouTube.
+
+Sistem:
+- Mengenali URL.
+- Mengambil ID video.
+- Menampilkan pemutar video tertanam.
+- Menampilkan judul dan gambar mini jika tersedia.
+- Menyimpan deskripsi.
+- Menyediakan tombol membuka YouTube.
+
+Hormati pengaturan privasi dan izin penyematan video.
+
+Jangan mengunduh video YouTube.
+
+### D. URL dari layanan lain
+
+Pengguna dapat memasukkan URL dari website atau penyimpanan lain.
+
+Sistem harus:
+- Memvalidasi URL.
+- Mengenali jenis konten jika memungkinkan.
+- Menampilkan pratinjau jika diizinkan.
+- Menyediakan tombol membuka sumber.
+- Menyediakan tombol unduh hanya jika akses dan hak unduh tersedia.
+
+Jangan menganggap semua URL dapat dibuka atau diunduh.
+
+Lindungi backend dari SSRF, URL berbahaya, dan akses jaringan internal.
+
+### E. Pratinjau dalam aplikasi
+
+Dukung pratinjau:
+- PDF.
+- Gambar.
+- Video yang dapat disematkan.
+- Dokumen yang didukung.
+- Spreadsheet yang didukung.
+
+Jika format tidak dapat ditampilkan, tampilkan informasi file dan tombol membuka sumber atau mengunduh.
+
+### F. Lampiran lintas modul
+
+File dapat dilampirkan pada:
+- Program kerja.
+- Kalender.
+- Tugas.
+- Laporan.
+- Notulen.
+- Buku kerja.
+- Asesmen.
+- Kurikulum.
+- Pemantauan guru.
+- Publikasi.
+
+Gunakan sistem relasi file yang efisien agar file tidak diduplikasi.
+
+==================================================
+BAGIAN 8. GENERATOR DOKUMEN DAN PDF PROFESIONAL
+==================================================
+
+Setiap dokumen yang dibuat dalam aplikasi harus dapat disimpan dan diekspor menjadi PDF.
+
+Buat generator PDF profesional, bukan sekadar mencetak tangkapan layar halaman.
+
+Sediakan pengaturan:
+
+### Ukuran kertas
+- A4.
+- A3.
+- F4/Folio.
+- Letter.
+- Ukuran khusus.
+
+### Orientasi
+- Vertikal.
+- Horizontal.
+
+### Margin
+- Atas.
+- Bawah.
+- Kiri.
+- Kanan.
+
+Pengguna dapat menentukan margin dalam milimeter.
+
+### Header
+- Logo sekolah.
+- Nama sekolah.
+- Judul dokumen.
+- Identitas unit kerja.
+- Pilihan tampil atau tidak.
+
+### Footer
+- Judul dokumen.
+- Nama sekolah.
+- Tahun pelajaran.
+- Tanggal pembuatan.
+- Nomor halaman.
+
+Nomor halaman dapat diatur:
+- Kiri bawah.
+- Tengah bawah.
+- Kanan bawah.
+
+Dukung format nomor halaman seperti:
+Halaman 1 dari 5.
+
+Sediakan:
+- Pratinjau PDF.
+- Pengaturan halaman pertama.
+- Pemisahan halaman.
+- Tabel panjang yang tetap terbaca.
+- Gambar yang tidak terpotong.
+- Header/footer yang konsisten.
+- Unduh PDF.
+- Simpan PDF ke Arsip Digital.
+
+Gunakan teknologi rendering PDF sisi server seperti Playwright/Chromium atau solusi setara.
+
+Pastikan hasil cetak profesional, rapi, tidak terpotong, dan sesuai ukuran kertas.
+
+Buat template yang dapat digunakan kembali untuk berbagai jenis laporan.
+
+==================================================
+BAGIAN 9. ASISTEN AI LENTERA
+==================================================
+
+Buat fitur utama:
+
+**ASISTEN AI LENTERA**
+
+Asisten AI harus menjadi pendamping kerja akademik yang dapat digunakan dari halaman khusus maupun dari setiap modul.
+
+AI tidak boleh hanya menjadi chatbot umum.
+
+AI harus dapat memahami konteks halaman, dokumen, periode, dan data yang dipilih pengguna.
+
+### A. Kemampuan AI
+
+AI harus dapat membantu:
+
+1. Menyusun program kerja.
+2. Menyusun rencana kegiatan.
+3. Menulis surat dan undangan.
+4. Membuat notulen rapat.
+5. Menyusun berita acara.
+6. Membuat laporan kegiatan.
+7. Menyusun laporan evaluasi.
+8. Membuat uraian pelaksanaan.
+9. Mengidentifikasi permasalahan.
+10. Menyusun tindak lanjut.
+11. Merangkum dokumen.
+12. Membaca dan memahami PDF.
+13. Menganalisis spreadsheet.
+14. Membandingkan dokumen.
+15. Mengevaluasi program.
+16. Membuat rekomendasi.
+17. Mengolah data menjadi narasi.
+18. Membantu penyuntingan dokumen.
+19. Membuat instrumen evaluasi.
+20. Membantu menyusun laporan tahunan dan semesteran.
+
+### B. Dua mode kerja
+
+MODE CEPAT:
+- Menggunakan model yang cepat dan efisien.
+- Untuk tugas rutin.
+- Menghasilkan respons dengan cepat.
+- Menggunakan konteks seperlunya.
+- Mendukung tampilan respons bertahap.
+
+Contoh:
+- Buatkan uraian kegiatan.
+- Perbaiki kalimat.
+- Ringkas dokumen.
+- Susun surat.
+- Buat draf laporan.
+
+MODE MENDALAM:
+- Menggunakan model yang lebih kuat untuk analisis kompleks.
+- Membaca sumber yang relevan.
+- Menghubungkan data.
+- Mengidentifikasi pola.
+- Membandingkan hasil.
+- Menyusun kesimpulan.
+- Memberikan rekomendasi terstruktur.
+
+Contoh:
+- Evaluasi program kerja.
+- Analisis hasil asesmen.
+- Perbandingan capaian antarsemester.
+- Analisis permasalahan akademik.
+- Penyusunan laporan komprehensif.
+
+Mode Cepat menjadi pilihan bawaan.
+
+Gunakan pemilihan model yang sesuai dengan kompleksitas tugas. Jangan menggunakan model berat untuk semua permintaan.
+
+### C. AI memahami konteks modul
+
+Contoh:
+Saat pengguna membuka Program Kerja, AI dapat membantu:
+- Mengevaluasi progres.
+- Mengidentifikasi target yang belum tercapai.
+- Menyusun laporan.
+- Membuat tindak lanjut.
+
+Saat pengguna membuka Asesmen, AI dapat membantu:
+- Menganalisis data.
+- Menemukan pola.
+- Membandingkan capaian.
+- Menyusun rekomendasi.
+
+Saat pengguna membuka dokumen, AI dapat membantu:
+- Merangkum.
+- Memperbaiki.
+- Mengembangkan.
+- Mengubah gaya bahasa.
+- Menyusun ulang.
+
+### D. Fitur penyuntingan AI
+
+Sediakan tombol:
+- Buatkan.
+- Perbaiki.
+- Kembangkan.
+- Ringkas.
+- Analisis.
+- Bandingkan.
+- Berikan Rekomendasi.
+- Buat Ulang.
+
+Hasil AI harus tampil dalam editor yang dapat disunting.
+
+Sediakan tindakan:
+- Sisipkan ke dokumen.
+- Ganti bagian terpilih.
+- Salin.
+- Simpan sebagai draf.
+- Simpan sebagai dokumen baru.
+- Ekspor PDF.
+
+Jangan otomatis mengubah dokumen resmi tanpa persetujuan pengguna.
+
+### E. Penggunaan sumber data
+
+AI hanya boleh membaca data yang dapat diakses oleh pengguna yang sedang masuk.
+
+Jika menggunakan dokumen:
+- Tampilkan sumber dokumen.
+- Tampilkan periode dokumen.
+- Bedakan fakta dari kesimpulan.
+- Jangan mengarang informasi yang tidak tersedia.
+
+Jika data tidak cukup, AI harus menyampaikan kekurangannya.
+
+AI harus dapat mengatakan:
+"Data yang tersedia belum cukup untuk menyimpulkan hal tersebut."
+
+### F. Keamanan AI
+
+- Semua API AI dipanggil melalui server.
+- API key tidak boleh berada di frontend.
+- Gunakan server-side secrets.
+- Batasi akses berdasarkan hak pengguna.
+- Jangan mengirim seluruh database ke AI.
+- Gunakan hanya konteks relevan.
+- Terapkan pembatasan penggunaan.
+- Catat aktivitas penggunaan AI.
+- Lindungi data murid dan data sensitif.
+- Minta persetujuan sebelum menyimpan atau mengubah dokumen.
+
+==================================================
+BAGIAN 10. PENCARIAN CERDAS DAN PENGELOLAAN DOKUMEN
+==================================================
+
+Buat satu kolom pencarian global.
+
+Pengguna dapat mencari:
+- Program.
+- Agenda.
+- Tugas.
+- Dokumen.
+- File.
+- Laporan.
+- Catatan rapat.
+- Data kurikulum.
+- Arsip.
+
+Tambahkan pencarian berdasarkan isi dokumen jika teknologi mendukung.
+
+Buat Smart Document Intelligence yang mampu:
+- Membaca PDF.
+- Mengambil teks.
+- Membuat ringkasan.
+- Mengidentifikasi kategori.
+- Membuat tag.
+- Menghubungkan dokumen terkait.
+- Menjawab pertanyaan berdasarkan arsip.
+
+Pastikan indeks pencarian mengikuti hak akses pengguna. Dokumen privat tidak boleh muncul dalam hasil pencarian pengguna yang tidak berwenang.
+
+==================================================
+BAGIAN 11. PUBLIKASI PUBLIK
+==================================================
+
+Buat area publik dengan alamat halaman utama yang terpisah secara jelas dari ruang kerja internal.
+
+Rute yang disarankan:
+- / : beranda publik.
+- /akademik : profil akademik.
+- /program : program unggulan.
+- /berita : berita akademik.
+- /login : masuk.
+- /app/dashboard : pusat kendali.
+- /app/program : program kerja.
+- /app/monitoring : pemantauan guru.
+
+Area publik berisi:
+- Beranda.
+- Profil Akademik.
+- Program Unggulan.
+- Inovasi Pendidikan.
+- Dokumentasi Kegiatan.
+- Capaian Akademik.
+- Karya dan Prestasi Murid.
+- Berita Akademik.
+
+Konten publik harus diambil dari data yang memang telah disetujui untuk diterbitkan.
+
+Gunakan pemisahan data publik dan internal.
+
+Jangan mengambil seluruh data internal lalu menyembunyikannya melalui antarmuka.
+
+==================================================
+BAGIAN 12. PEMBERITAHUAN DAN OTOMATISASI
+==================================================
+
+Buat pusat pemberitahuan untuk:
+- Tugas baru.
+- Tugas mendekati tenggat.
+- Tugas terlambat.
+- Agenda mendatang.
+- Dokumen yang perlu diperiksa.
+- Dokumen yang disetujui.
+- Komentar anggota tim.
+- Perubahan program.
+- Pengingat kegiatan.
+
+Tambahkan otomatisasi yang relevan:
+- Pengingat sebelum tenggat.
+- Pengingat agenda.
+- Pemberitahuan perubahan status.
+- Pemberitahuan persetujuan.
+- Ringkasan pekerjaan harian atau mingguan jika diaktifkan.
+
+Pengguna dapat mengatur jenis pemberitahuan yang ingin diterima.
+
+Jangan membuat pengingat yang berlebihan atau mengganggu.
+
+==================================================
+BAGIAN 13. TEKNOLOGI DAN ARSITEKTUR
+==================================================
+
+Gunakan arsitektur yang modern, terstruktur, aman, dan mudah dikembangkan.
+
+Teknologi yang direkomendasikan:
+
+Frontend:
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Pustaka ikon Lucide.
+- Recharts untuk grafik.
+
+Backend dan database:
+- Supabase PostgreSQL.
+- Supabase Auth.
+- Supabase Storage.
+- Supabase Row Level Security.
+
+Kecerdasan buatan:
+- Gemini API melalui server.
+- Model cepat untuk tugas sederhana.
+- Model lebih kuat untuk analisis kompleks.
+
+Integrasi eksternal:
+- Google Drive API.
+- Google OAuth.
+- YouTube Embed.
+
+Dokumen:
+- Playwright/Chromium atau teknologi sejenis untuk rendering PDF.
+
+Impor dan ekspor:
+- SheetJS atau teknologi setara untuk Excel.
+
+Penerapan aplikasi:
+- Hosting yang mendukung aplikasi React dan backend/server.
+- Environment variables dan server-side secrets.
+
+Jika teknologi tertentu tidak tersedia, pilih solusi setara yang paling aman dan jelaskan konsekuensinya.
+
+Jangan memasukkan kunci rahasia ke kode frontend.
+
+==================================================
+BAGIAN 14. STRUKTUR DATABASE
+==================================================
+
+Rancang database relasional yang terintegrasi.
+
+Gunakan UUID sebagai identitas utama, foreign key, timestamps, indeks, dan relasi yang benar.
+
+Kelompok tabel yang perlu disediakan:
+
+PENGGUNA DAN TIM:
+- profiles.
+- teams.
+- team_members.
+- invitations.
+- roles.
+- permissions.
+- module_permissions.
+- activity_logs.
+
+PERIODE AKADEMIK:
+- academic_years.
+- semesters.
+- academic_period_settings.
+
+PROGRAM DAN KEGIATAN:
+- programs.
+- program_targets.
+- program_tasks.
+- program_evaluations.
+- events.
+- event_participants.
+- comments.
+
+KURIKULUM:
+- curriculum_documents.
+- subjects.
+- teachers.
+- teaching_assignments.
+- class_schedules.
+- curriculum_mappings.
+
+ASESMEN:
+- assessments.
+- assessment_results.
+- question_analyses.
+- learning_evaluations.
+- follow_up_plans.
+- import_jobs.
+
+PEMANTAUAN:
+- supervision_schedules.
+- supervision_instruments.
+- supervision_records.
+- teacher_development.
+- teacher_follow_ups.
+
+BUKU KERJA:
+- work_journals.
+- meeting_notes.
+- decisions.
+- reminders.
+- quick_notes.
+
+DOKUMEN DAN FILE:
+- documents.
+- document_versions.
+- media_assets.
+- file_sources.
+- file_links.
+- file_categories.
+- file_tags.
+
+PUBLIKASI:
+- public_pages.
+- publications.
+- publication_categories.
+- showcase_programs.
+
+LAPORAN:
+- report_templates.
+- generated_reports.
+- report_data_sources.
+
+SISTEM:
+- app_settings.
+- integrations.
+- notifications.
+- ai_usage_logs.
+- backup_logs.
+
+Jangan membuat tabel tanpa kebutuhan yang jelas. Periksa relasi agar tidak terjadi duplikasi data.
+
+Setiap tabel internal harus memiliki kepemilikan atau hubungan tim yang jelas.
+
+Gunakan academic_year_id dan semester_id pada tabel yang memang terikat periode.
+
+Sediakan created_at, updated_at, created_by dan updated_by sesuai kebutuhan.
+
+==================================================
+BAGIAN 15. PENYIMPANAN DAN KEAMANAN
+==================================================
+
+Gunakan penyimpanan terpisah berdasarkan tingkat kerahasiaan.
+
+Contoh:
+- private-documents.
+- assessment-files.
+- supervision-files.
+- program-evidence.
+- public-media.
+- report-exports.
+
+Aturan:
+1. File internal harus privat.
+2. File sensitif memiliki kebijakan akses khusus.
+3. File publik hanya untuk konten yang telah disetujui.
+4. Gunakan signed URL dengan masa berlaku untuk file privat.
+5. Terapkan validasi ukuran dan format.
+6. Catat aktivitas unggah, perubahan, dan unduh.
+7. Jangan menyimpan file sensitif pada lokasi publik.
+8. Jangan mengandalkan penyembunyian tombol sebagai keamanan.
+9. Gunakan Row Level Security pada semua tabel internal.
+10. Jangan pernah menempatkan service role key di frontend.
+11. Cabut akses pengguna yang sudah tidak menjadi anggota tim.
+12. Lindungi integrasi OAuth dan token.
+13. Terapkan pencadangan berkala.
+14. Simpan riwayat perubahan dokumen penting.
+
+Data murid, nilai, dan catatan pemantauan individual harus mendapatkan perlindungan khusus.
+
+==================================================
+BAGIAN 16. FITUR TAMBAHAN UNTUK KENYAMANAN PENGGUNA
+==================================================
+
+Tambahkan fitur:
+
+1. TINDAKAN CEPAT
+   Tombol untuk membuat laporan, menambahkan agenda, mencatat kegiatan, mengunggah dokumen, dan membuka AI.
+
+2. HALAMAN PEKERJAAN SAYA
+   Menampilkan tugas, agenda, dokumen, dan aktivitas pengguna.
+
+3. FAVORIT
+   Pengguna dapat menandai halaman, program, dan dokumen penting.
+
+4. TERAKHIR DIBUKA
+   Menampilkan dokumen dan halaman yang terakhir digunakan.
+
+5. PUSAT PEMBERITAHUAN
+   Semua informasi penting terkumpul di satu tempat.
+
+6. MODE GELAP
+   Pilihan tampilan sesuai kenyamanan pengguna.
+
+7. APLIKASI WEB YANG DAPAT DIPASANG
+   Siapkan dukungan Progressive Web App jika lingkungan penerapan memungkinkan.
+
+8. CATATAN CEPAT
+   Pengguna dapat mencatat gagasan atau hal penting kapan saja.
+
+9. PENCARIAN GLOBAL
+   Satu kolom untuk mencari seluruh informasi yang boleh diakses.
+
+10. HALAMAN BANTUAN
+    Berisi panduan penggunaan setiap modul.
+
+==================================================
+BAGIAN 17. PENCADANGAN DAN PEMULIHAN DATA
+==================================================
+
+Buat pusat pencadangan.
+
+Fitur:
+- Riwayat pencadangan.
+- Status pencadangan.
+- Ekspor data.
+- Pemulihan data sesuai kewenangan.
+- Riwayat pemulihan.
+- Peringatan kegagalan pencadangan.
+
+Jangan mengklaim data sudah dicadangkan apabila proses belum benar-benar dilakukan.
+
+Sediakan panduan pencadangan database dan file secara terpisah.
+
+==================================================
+BAGIAN 18. ATURAN PENGEMBANGAN
+==================================================
+
+Ini adalah bagian yang sangat penting.
+
+Aplikasi ini merupakan proyek berkelanjutan. Jangan membuat ulang seluruh aplikasi ketika menambahkan fitur baru.
+
+Sebelum mengubah kode:
+
+1. Periksa struktur proyek yang sudah ada.
+2. Periksa seluruh halaman.
+3. Periksa komponen.
+4. Periksa database.
+5. Periksa koneksi Supabase.
+6. Periksa autentikasi.
+7. Periksa fungsi yang sudah berjalan.
+8. Identifikasi bagian yang masih berupa contoh atau tampilan sementara.
+
+Setelah itu:
+
+- Pertahankan fitur yang sudah berfungsi.
+- Gunakan kembali komponen yang sesuai.
+- Hindari duplikasi kode.
+- Jangan menghapus data yang sudah ada.
+- Jangan mengganti struktur database secara sembarangan.
+- Buat perubahan database melalui migrasi yang aman.
+- Perbarui dokumentasi teknis.
+- Periksa dampak perubahan pada modul lain.
+
+Jangan membuat tombol yang tidak memiliki fungsi.
+
+Jangan menampilkan data palsu seolah-olah data nyata.
+
+Jika menggunakan data demonstrasi, berikan label DEMO dengan jelas.
+
+Jangan menyatakan fitur telah selesai jika baru berupa tampilan.
+
+Jika integrasi memerlukan API key, OAuth, konfigurasi akun, atau izin eksternal, jelaskan secara jelas apa yang harus disiapkan pengguna.
+
+==================================================
+BAGIAN 19. TAHAPAN IMPLEMENTASI
+==================================================
+
+Jangan mengerjakan seluruh fitur secara serampangan sekaligus.
+
+Bangun aplikasi secara bertahap dengan urutan:
+
+TAHAP 1 — FONDASI
+- Identitas aplikasi.
+- Desain.
+- Navigasi.
+- Login.
+- Database.
+- Hak akses.
+- Tahun pelajaran.
+- Semester.
+- Dashboard.
+
+TAHAP 2 — PENGELOLAAN AKADEMIK
+- Kalender.
+- Program kerja.
+- Tugas dan tindak lanjut.
+- Kurikulum.
+- Asesmen.
+- Pemantauan guru.
+- Buku kerja Wakasek.
+
+TAHAP 3 — DOKUMEN DAN MEDIA
+- Pusat File.
+- Upload.
+- Integrasi Drive.
+- Integrasi YouTube.
+- Pratinjau.
+- Arsip digital.
+- Relasi lampiran.
+
+TAHAP 4 — DOKUMEN PROFESIONAL
+- Editor dokumen.
+- Template.
+- Generator PDF.
+- Pengaturan kertas.
+- Margin.
+- Nomor halaman.
+- Footer.
+- Ekspor Excel.
+
+TAHAP 5 — ASISTEN AI
+- AI Mode Cepat.
+- AI Mode Mendalam.
+- Editor AI.
+- Analisis dokumen.
+- Analisis spreadsheet.
+- Penyusunan laporan.
+- Integrasi konteks antarmodul.
+
+TAHAP 6 — KECERDASAN DAN OTOMATISASI
+- Pencarian cerdas.
+- Ringkasan dokumen.
+- Analisis akademik.
+- Pusat pemberitahuan.
+- Persetujuan dokumen.
+- Linimasa akademik.
+- Studio laporan.
+
+TAHAP 7 — AREA PUBLIK
+- Halaman publik.
+- Manajemen publikasi.
+- Persetujuan publikasi.
+- Pemisahan data publik dan privat.
+
+TAHAP 8 — PENYEMPURNAAN
+- PWA.
+- Mode gelap.
+- Pengalaman mobile.
+- Pencadangan.
+- Pengujian keamanan.
+- Pengujian performa.
+- Dokumentasi.
+
+==================================================
+BAGIAN 20. PENGUJIAN DAN STANDAR HASIL
+==================================================
+
+Sebelum menyatakan aplikasi selesai, lakukan pemeriksaan:
+
+A. FUNGSIONAL
+- Semua menu dapat dibuka.
+- Semua tombol memiliki fungsi.
+- Formulir dapat disimpan.
+- Data dapat diperbarui.
+- Data dapat dicari.
+- Data dapat dihapus sesuai hak akses.
+- Lampiran dapat dibuka.
+- Laporan dapat dibuat.
+- PDF dapat diunduh.
+- Periode dapat diganti.
+
+B. KEAMANAN
+- Pengguna tanpa login tidak dapat mengakses ruang internal.
+- Pengguna tidak dapat membuka data di luar kewenangannya.
+- File privat tidak dapat diakses tanpa izin.
+- Data sensitif tidak bocor ke area publik.
+- API key tidak terlihat pada frontend.
+- AI tidak membaca data yang tidak boleh diakses pengguna.
+
+C. INTEGRASI
+- Google Drive dapat dihubungkan setelah konfigurasi.
+- File eksternal ditangani sesuai izin.
+- Video YouTube dapat ditampilkan jika embedding diizinkan.
+- AI dapat menggunakan dokumen yang dipilih.
+- File dapat digunakan lintas modul.
+
+D. DOKUMEN
+- PDF menggunakan ukuran kertas yang benar.
+- Margin sesuai pengaturan.
+- Nomor halaman benar.
+- Footer tampil konsisten.
+- Tabel panjang tidak terpotong.
+- Hasil cetak mudah dibaca.
+
+E. PERIODE
+- Data tahun lama tetap tersedia.
+- Data baru tidak menimpa data lama.
+- Perbandingan periode berjalan.
+- Penguncian periode berfungsi.
+
+F. PENGALAMAN PENGGUNA
+- Tampilan desktop rapi.
+- Tampilan HP berfungsi.
+- Navigasi mudah.
+- Bahasa Indonesia konsisten.
+- Loading dan pesan kesalahan jelas.
+
+==================================================
+BAGIAN 21. HASIL AKHIR YANG DIHARAPKAN
+==================================================
+
+Saya menginginkan Lentera Akademik 97 menjadi aplikasi yang benar-benar digunakan dalam pekerjaan sehari-hari Wakasek Akademik dan tim akademik SMP Negeri 97 Jakarta.
+
+Gambaran penggunaan ideal:
+
+Pengguna membuka Lentera Akademik 97.
+
+Pada halaman utama, pengguna langsung mengetahui:
+- Apa yang harus dikerjakan hari ini.
+- Agenda terdekat.
+- Program yang sedang berjalan.
+- Tugas yang belum selesai.
+- Dokumen yang perlu diperiksa.
+- Hal yang membutuhkan perhatian.
+
+Pengguna membuka program kerja, melihat progres, menambahkan dokumentasi dari komputer atau Google Drive, kemudian meminta Asisten AI menyusun laporan berdasarkan data program tersebut.
+
+Pengguna mengedit hasil laporan, menyimpannya, mengajukan persetujuan, kemudian mengunduhnya sebagai PDF dengan ukuran kertas, margin, nomor halaman, dan footer yang sesuai.
+
+Ketika tahun pelajaran berganti, pengguna dapat membuat periode baru tanpa kehilangan dokumen dan riwayat tahun sebelumnya.
+
+Semua proses berlangsung dalam satu aplikasi yang saling terhubung.
+
+### INSTRUKSI PELAKSANAAN TERAKHIR
+
+Mulailah dengan melakukan audit terhadap proyek yang sedang terbuka.
+
+Jangan langsung menghapus atau mengganti kode yang sudah ada.
+
+Buat peta kondisi proyek:
+- Fitur yang sudah berfungsi.
+- Fitur yang masih berupa tampilan.
+- Fitur yang belum tersedia.
+- Integrasi yang belum dikonfigurasi.
+- Masalah teknis yang perlu diperbaiki.
+
+Kemudian susun rencana implementasi berdasarkan delapan tahapan di atas.
+
+Setelah audit, lanjutkan pengembangan dari fondasi yang paling diperlukan. Jangan berhenti pada pembuatan desain atau dokumen perencanaan saja.
+
+Implementasikan fitur secara nyata, uji setiap perubahan, dan pastikan fitur sebelumnya tetap berfungsi.
+
+Jika ada batasan teknis atau konfigurasi eksternal yang belum tersedia, jangan mengarang keberhasilan. Berikan penjelasan dan langkah konfigurasi yang harus dilakukan.
+
+**PRINSIP UTAMA:**
+LENTERA AKADEMIK 97 HARUS MENJADI APLIKASI KERJA AKADEMIK YANG PRAKTIS, CERDAS, TERINTEGRASI, AMAN, PROFESIONAL, BERBAHASA INDONESIA, DAN DAPAT DIGUNAKAN SECARA BERKELANJUTAN LINTAS TAHUN PELAJARAN.
