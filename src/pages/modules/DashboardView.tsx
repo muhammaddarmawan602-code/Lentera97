@@ -41,6 +41,13 @@ import {
   QuickNote,
 } from '../../types/academic';
 import {
+  formatEventDateRange,
+  getEffectiveEndDate,
+  getEventColorStyle,
+  isEventOnDate,
+  isHolidayCategory,
+} from '../../lib/calendarMeta';
+import {
   formatTanggalID,
   getGreetingByTime,
   getTodayISO,
@@ -167,9 +174,9 @@ export function DashboardView({
   const dueSoonTasks = openTasks.filter((t) => t.dueDate >= today && t.dueDate <= next7ISO);
   const overdueTasks = openTasks.filter((t) => t.dueDate < today);
   const upcomingEvents = events
-    .filter((ev) => ev.date >= today && ev.date <= next7ISO)
+    .filter((ev) => ev.date <= next7ISO && getEffectiveEndDate(ev) >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const todayEvents = events.filter((ev) => ev.date === today);
+  const todayEvents = events.filter((ev) => isEventOnDate(ev, today));
 
   const priorityTasks = [...overdueTasks, ...dueSoonTasks]
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -474,14 +481,21 @@ export function DashboardView({
                 <p className="py-5 text-xs text-slate-500">Belum ada agenda terjadwal dalam 7 hari ke depan.</p>
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800 mt-1">
-                  {upcomingEvents.slice(0, 6).map((ev) => (
-                    <li key={ev.id} className="py-2.5 text-xs">
-                      <div className="font-semibold text-[#0B1F3A] dark:text-white">{ev.title}</div>
-                      <div className="text-slate-500 mt-0.5 tabular-nums">
-                        {formatTanggalID(ev.date)} {ev.startTime ? `· ${ev.startTime}` : ''} · {ev.location || '-'}
-                      </div>
-                    </li>
-                  ))}
+                  {upcomingEvents.slice(0, 6).map((ev) => {
+                    const style = getEventColorStyle(ev.category);
+                    const isHol = isHolidayCategory(ev.category);
+                    return (
+                      <li key={ev.id} className="py-2.5 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${style.dotCls}`} />
+                          <span className="font-semibold text-[#0B1F3A] dark:text-white truncate">{ev.title}</span>
+                        </div>
+                        <div className="text-slate-500 mt-0.5 pl-4 tabular-nums">
+                          {formatEventDateRange(ev)} · {isHol ? 'Libur Penuh' : `${ev.startTime || '-'} · ${ev.location || '-'}`}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>

@@ -166,13 +166,14 @@ service cloud.firestore {
     function isValidEvent(d) {
       return d.keys().hasAll(['title', 'date', 'category', 'status', 'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'])
         && d.keys().hasOnly([
-          'title', 'description', 'date', 'startTime', 'endTime', 'location', 'picName',
+          'title', 'description', 'date', 'endDate', 'startTime', 'endTime', 'location', 'picName',
           'participants', 'category', 'status', 'recurrence', 'programId',
           'academicYearId', 'semesterId', 'ownerId', 'createdAt', 'updatedAt'
         ])
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && isOptString(d, 'description', 2000)
         && d.date is string && d.date.size() <= 20
+        && isOptString(d, 'endDate', 20)
         && isOptString(d, 'startTime', 10)
         && isOptString(d, 'endTime', 10)
         && isOptString(d, 'location', 200)
@@ -736,7 +737,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid))
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'description', 'date', 'startTime', 'endTime', 'location', 'picName',
+          'title', 'description', 'date', 'endDate', 'startTime', 'endTime', 'location', 'picName',
           'participants', 'category', 'status', 'recurrence', 'programId', 'updatedAt'
         ]);
       allow delete: if isValidId(eventId) && (isOwnerOrAdmin() || (isEditorOrAbove() && existing().ownerId == request.auth.uid));

@@ -154,6 +154,7 @@ export interface PdfTableBlock {
   title?: string;
   headers: string[];
   rows: (string | number)[][];
+  rowStyles?: ({ fillColor?: [number, number, number]; textColor?: [number, number, number] } | null)[];
 }
 
 export interface ExportDocumentPdfOptions {
@@ -492,6 +493,15 @@ export async function buildPdfDocument(
       },
       rowPageBreak: 'avoid',
       showHead: 'everyPage',
+      didParseCell: tbl.rowStyles
+        ? (data) => {
+            if (data.section === 'body') {
+              const rs = tbl.rowStyles?.[data.row.index];
+              if (rs?.fillColor) data.cell.styles.fillColor = rs.fillColor;
+              if (rs?.textColor) data.cell.styles.textColor = rs.textColor;
+            }
+          }
+        : undefined,
     });
 
     const lastAutoTable = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable;

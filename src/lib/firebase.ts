@@ -2,7 +2,11 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  createUserWithEmailAndPassword,
   getRedirectResult,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   signOut as firebaseSignOut,
@@ -43,6 +47,37 @@ export async function signInWithGoogleRedirect(): Promise<void> {
 export async function resolveGoogleRedirectResult(): Promise<User | null> {
   const result = await getRedirectResult(auth);
   return result?.user ?? null;
+}
+
+export async function signInWithEmailPassword(email: string, password: string): Promise<User> {
+  const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+  return result.user;
+}
+
+export async function registerWithEmailPassword(email: string, password: string): Promise<User> {
+  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  try {
+    await sendEmailVerification(result.user);
+  } catch {
+    // Pengguna tetap bisa menekan tombol kirim ulang verifikasi
+  }
+  return result.user;
+}
+
+export async function resendVerificationEmail(): Promise<void> {
+  if (!auth.currentUser) throw new Error('Tidak ada akun aktif.');
+  await sendEmailVerification(auth.currentUser);
+}
+
+export async function sendResetPasswordEmail(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
+export async function reloadCurrentUser(): Promise<User | null> {
+  if (!auth.currentUser) return null;
+  await auth.currentUser.reload();
+  await auth.currentUser.getIdToken(true);
+  return auth.currentUser;
 }
 
 export async function signOutUser(): Promise<void> {
@@ -139,7 +174,25 @@ export function parseFriendlyError(error: unknown): string {
     return 'Permintaan masuk sebelumnya dibatalkan. Silakan tekan tombol Masuk kembali.';
   }
   if (code === 'auth/popup-blocked' || text.includes('popup-blocked')) {
-    return 'Jendela sembul diblokir oleh peramban. Gunakan mode pengalihan (tanpa popup) atau buka halaman login di tab baru.';
+    return 'Jendela sembul diblokir oleh peramban. Gunakan login Email & Password di atas atau mode pengalihan.';
+  }
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Email atau password tidak sesuai. Periksa kembali atau gunakan menu Buat Password jika belum memiliki password.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Format alamat email tidak valid.';
+  }
+  if (code === 'auth/email-already-in-use') {
+    return 'Email tersebut sudah terdaftar. Silakan gunakan tab Masuk atau Lupa Password.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password minimal terdiri dari 6 karakter.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Terlalu banyak percobaan gagal. Silakan tunggu beberapa menit lalu coba kembali.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Metode Email/Password belum diaktifkan pada Firebase Console (Authentication → Sign-in method → Email/Password).';
   }
   try {
     const parsed = JSON.parse(text);

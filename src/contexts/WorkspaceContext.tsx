@@ -20,6 +20,7 @@ import {
   handleFirestoreError,
   OperationType,
   parseFriendlyError,
+  reloadCurrentUser,
   resolveGoogleRedirectResult,
   signOutUser,
 } from '../lib/firebase';
@@ -42,6 +43,8 @@ interface WorkspaceContextValue {
   profile: UserProfile | null;
   accessDenied: boolean;
   accessDeniedReason: string;
+  emailUnverified: boolean;
+  refreshAuthState: () => Promise<boolean>;
   isOwner: boolean;
   isAdmin: boolean;
   canEdit: boolean;
@@ -79,6 +82,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [accessDenied, setAccessDenied] = useState(false);
   const [accessDeniedReason, setAccessDeniedReason] = useState('');
+  const [emailUnverified, setEmailUnverified] = useState(false);
 
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
   const [semesters, setSemesters] = useState<Semester[]>([]);
@@ -271,13 +275,21 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     resolveGoogleRedirectResult().catch((err) => {
       showToast(parseFriendlyError(err), 'error');
     });
-    const unsub = subscribeAuthState(async (user) => {
+    const loadProfileForUser = async (user: User | null) => {
       setFirebaseUser(user);
       setAccessDenied(false);
       setAccessDeniedReason('');
+      setEmailUnverified(false);
 
       if (!user) {
         setProfile(null);
+        setAuthReady(true);
+        return;
+      }
+
+      if (!user.emailVerified) {
+        setProfile(null);
+        setEmailUnverified(true);
         setAuthReady(true);
         return;
       }
@@ -333,8 +345,58 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       } finally {
         setAuthReady(true);
       }
+    };
+
+    const unsub = subscribeAuthState((user) => {
+      loadProfileForUser(user);
     });
     return unsub;
+  }, [loadPeriods, showToast]);
+
+  const refreshAuthState = useCallback(async (): Promise<boolean> => {
+    const refreshed = await reloadCurrentUser();
+    if (refreshed && refreshed.emailVerified) {
+      setEmailUnverified(false);
+      setAuthReady(false);
+      try {
+        const userRef = doc(db, 'users', refreshed.uid);
+        let snap = await getDoc(userRef);
+        if (!snap.exists() && refreshed.email === OWNER_EMAIL) {
+          await setDoc(userRef, {
+            uid: refreshed.uid,
+            email: refreshed.email,
+            displayName: refreshed.displayName || 'Wakasek Akademik',
+            title: 'Wakil Kepala Sekolah Bidang Akademik',
+            role: 'owner',
+            active: true,
+            photoURL: refreshed.photoURL || '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          snap = await getDoc(userRef);
+        }
+        if (snap.exists()) {
+          const loadedProfile = { id: snap.id, ...snap.data() } as UserProfile;
+          if (loadedProfile.active) {
+            setProfile(loadedProfile);
+            setAccessDenied(false);
+            await loadPeriods(refreshed.uid, loadedProfile.role === 'owner' || loadedProfile.role === 'admin');
+            return true;
+          }
+        }
+        setAccessDenied(true);
+        setAccessDeniedReason(
+          'Akun Anda belum terdaftar sebagai anggota aktif tim akademik SMP Negeri 97 Jakarta. Silakan hubungi Pemilik Aplikasi (Wakasek Akademik) untuk mendapatkan undangan akses.'
+        );
+      } catch (err) {
+        setAccessDenied(true);
+        setAccessDeniedReason(parseFriendlyError(err));
+      } finally {
+        setAuthReady(true);
+      }
+      return true;
+    }
+    return false;
   }, [loadPeriods]);
 
   const setActivePeriod = useCallback((yearId: string, semesterId: string) => {
@@ -401,6 +463,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         profile,
         accessDenied,
         accessDeniedReason,
+        emailUnverified,
+        refreshAuthState,
         isOwner,
         isAdmin,
         canEdit,

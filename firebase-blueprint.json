@@ -104,6 +104,7 @@
         "title": { "type": "string", "maxLength": 200 },
         "description": { "type": "string", "maxLength": 2000 },
         "date": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
         "startTime": { "type": "string", "maxLength": 10 },
         "endTime": { "type": "string", "maxLength": 10 },
         "location": { "type": "string", "maxLength": 200 },

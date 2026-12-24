@@ -5,16 +5,19 @@ import { db } from '../../lib/firebase';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { AcademicProgram, CalendarEvent } from '../../types/academic';
 import { formatTanggalID, PROGRAM_STATUS_LABELS } from '../../lib/format';
+import { formatEventDateRange, getEventColorStyle, isHolidayCategory } from '../../lib/calendarMeta';
 import { EmptyState, LoadingRows, PageHeader, StatusText } from '../../components/ui/Primitives';
 
 interface TimelineEntry {
   id: string;
   date: string;
+  dateLabel: string;
   title: string;
   kind: 'Agenda' | 'Program Kerja';
   status: string;
   tone: 'navy' | 'green' | 'amber' | 'neutral';
   meta: string;
+  dotCls: string;
 }
 
 export function TimelineView() {
@@ -38,14 +41,18 @@ export function TimelineView() {
         const list: TimelineEntry[] = [];
         eSnap.docs.forEach((d) => {
           const ev = d.data() as CalendarEvent;
+          const style = getEventColorStyle(ev.category);
+          const isHol = isHolidayCategory(ev.category);
           list.push({
             id: d.id,
             date: ev.date,
+            dateLabel: formatEventDateRange(ev),
             title: ev.title,
             kind: 'Agenda',
-            status: ev.status === 'selesai' ? 'Selesai' : ev.status === 'berjalan' ? 'Sedang Berjalan' : ev.status === 'ditunda' ? 'Tertunda' : 'Direncanakan',
+            status: isHol ? 'Tanggal Libur' : ev.status === 'selesai' ? 'Selesai' : ev.status === 'berjalan' ? 'Sedang Berjalan' : ev.status === 'ditunda' ? 'Tertunda' : 'Direncanakan',
             tone: ev.status === 'selesai' ? 'green' : ev.status === 'berjalan' ? 'navy' : ev.status === 'ditunda' ? 'amber' : 'neutral',
-            meta: `${ev.category} · ${ev.location || '-'}`,
+            meta: isHol ? `${ev.category}${ev.description ? ` · ${ev.description}` : ''}` : `${ev.category} · ${ev.location || '-'}`,
+            dotCls: style.dotCls,
           });
         });
         pSnap.docs.forEach((d) => {
@@ -54,11 +61,13 @@ export function TimelineView() {
           list.push({
             id: d.id,
             date: pr.scheduleStart,
+            dateLabel: formatTanggalID(pr.scheduleStart),
             title: pr.name,
             kind: 'Program Kerja',
             status: PROGRAM_STATUS_LABELS[pr.status] || pr.status,
             tone: pr.status === 'selesai' ? 'green' : pr.status === 'sedang_berjalan' ? 'navy' : pr.status === 'ditunda' ? 'amber' : 'neutral',
             meta: `Progres ${pr.progress}% · PJ: ${pr.picName || '-'}`,
+            dotCls: 'bg-emerald-600 dark:bg-emerald-400',
           });
         });
         list.sort((a, b) => a.date.localeCompare(b.date));
@@ -116,10 +125,13 @@ export function TimelineView() {
                     >
                       <div className="min-w-0">
                         <div className="text-xs text-slate-500 tabular-nums">
-                          {formatTanggalID(it.date)} · {it.kind}
+                          {it.dateLabel} · {it.kind}
                         </div>
-                        <div className="font-semibold text-[#0B1F3A] dark:text-white mt-0.5">{it.title}</div>
-                        <div className="text-xs text-slate-500 mt-0.5">{it.meta}</div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${it.dotCls}`} />
+                          <span className="font-semibold text-[#0B1F3A] dark:text-white">{it.title}</span>
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5 pl-4.5">{it.meta}</div>
                       </div>
                       <StatusText label={it.status} tone={it.tone} />
                     </div>

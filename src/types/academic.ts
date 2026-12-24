@@ -114,6 +114,7 @@ export interface CalendarEvent {
   title: string;
   description?: string;
   date: string;
+  endDate?: string;
   startTime?: string;
   endTime?: string;
   location?: string;
