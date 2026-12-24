@@ -165,7 +165,10 @@ export function parseFriendlyError(error: unknown): string {
     return 'Anda belum memiliki kewenangan untuk melakukan tindakan ini pada modul tersebut.';
   }
   if (code === 'auth/unauthorized-domain' || text.includes('unauthorized-domain')) {
-    return 'Domain website ini belum terdaftar di Authorized domains pada Firebase Authentication.';
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    return host
+      ? `Domain "${host}" belum terdaftar di Authorized domains pada Firebase Authentication.`
+      : 'Domain website ini belum terdaftar di Authorized domains pada Firebase Authentication.';
   }
   if (code === 'auth/popup-closed-by-user' || text.includes('popup-closed-by-user')) {
     return 'Jendela masuk Google ditutup sebelum proses selesai.';

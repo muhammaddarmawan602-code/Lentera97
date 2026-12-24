@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Eye,
   EyeOff,
@@ -44,7 +46,35 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [popupBlocked, setPopupBlocked] = useState(false);
+  const [unauthorizedHost, setUnauthorizedHost] = useState('');
+  const [copiedHost, setCopiedHost] = useState(false);
   const inIframe = isInsideIframe();
+
+  const captureAuthError = (err: unknown) => {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code || '')
+        : '';
+    const raw = err instanceof Error ? err.message : String(err);
+    if (code === 'auth/unauthorized-domain' || raw.includes('unauthorized-domain')) {
+      setUnauthorizedHost(typeof window !== 'undefined' ? window.location.hostname : '');
+      setCopiedHost(false);
+    } else {
+      setUnauthorizedHost('');
+    }
+    setErrorMsg(parseFriendlyError(err));
+  };
+
+  const handleCopyHost = async () => {
+    if (!unauthorizedHost) return;
+    try {
+      await navigator.clipboard.writeText(unauthorizedHost);
+      setCopiedHost(true);
+      setTimeout(() => setCopiedHost(false), 2000);
+    } catch {
+      // Abaikan jika clipboard ditolak
+    }
+  };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +96,7 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
           `Tautan atur ulang password telah dikirim ke ${cleanEmail}. Periksa kotak masuk atau folder spam.`
         );
       } catch (err) {
-        setErrorMsg(parseFriendlyError(err));
+        captureAuthError(err);
       } finally {
         setLoading(false);
       }
@@ -94,7 +124,7 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
           `Akun berhasil dibuat. Tautan verifikasi email telah dikirim ke ${cleanEmail}.`
         );
       } catch (err) {
-        setErrorMsg(parseFriendlyError(err));
+        captureAuthError(err);
       } finally {
         setLoading(false);
       }
@@ -103,9 +133,10 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
 
     setLoading(true);
     try {
+      setUnauthorizedHost('');
       await signInWithEmailPassword(cleanEmail, password);
     } catch (err) {
-      setErrorMsg(parseFriendlyError(err));
+      captureAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -178,11 +209,12 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
           return;
         }
         setPopupBlocked(true);
+        setUnauthorizedHost('');
         setErrorMsg(
           'Jendela sembul Google diblokir oleh peramban. Anda bisa langsung masuk memakai Email & Password di atas, atau buka halaman di tab baru.'
         );
       } else {
-        setErrorMsg(parseFriendlyError(err));
+        captureAuthError(err);
       }
       setLoading(false);
     }
@@ -371,6 +403,26 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
               {errorMsg && (
                 <div className="mt-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 space-y-2.5">
                   <p className="leading-relaxed">{errorMsg}</p>
+                  {unauthorizedHost && (
+                    <div className="space-y-1.5 pt-1 border-t border-red-200/80 dark:border-red-800/80">
+                      <p className="text-[11px] text-red-800 dark:text-red-200">
+                        Tambahkan domain berikut di <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>:
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <code className="flex-1 min-w-0 truncate px-2.5 py-1.5 rounded bg-white dark:bg-[#0B172A] border border-red-200 dark:border-red-800 text-[11px] text-slate-800 dark:text-slate-100 select-all">
+                          {unauthorizedHost}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={handleCopyHost}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#0B1F3A] text-white text-[11px] font-semibold hover:bg-[#132B4F] shrink-0 cursor-pointer"
+                        >
+                          {copiedHost ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedHost ? 'Disalin' : 'Salin'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {popupBlocked && (
                     <div className="flex flex-wrap gap-2">
                       <a
