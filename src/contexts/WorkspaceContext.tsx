@@ -20,6 +20,7 @@ import {
   handleFirestoreError,
   OperationType,
   parseFriendlyError,
+  resolveGoogleRedirectResult,
   signOutUser,
 } from '../lib/firebase';
 import {
@@ -265,8 +266,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     await loadPeriods(firebaseUser.uid, profile.role === 'owner' || profile.role === 'admin');
   }, [firebaseUser, profile, loadPeriods]);
 
-  // Listen to Firebase Auth state
+  // Listen to Firebase Auth state & complete redirect sign-in if returning from Google
   useEffect(() => {
+    resolveGoogleRedirectResult().catch((err) => {
+      showToast(parseFriendlyError(err), 'error');
+    });
     const unsub = subscribeAuthState(async (user) => {
       setFirebaseUser(user);
       setAccessDenied(false);

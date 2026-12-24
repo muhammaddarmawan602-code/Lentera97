@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ShieldAlert } from 'lucide-react';
-import { signInWithGoogle, parseFriendlyError } from '../lib/firebase';
+import { ArrowLeft, ExternalLink, ShieldAlert } from 'lucide-react';
+import {
+  isInsideIframe,
+  parseFriendlyError,
+  signInWithGoogle,
+  signInWithGoogleRedirect,
+} from '../lib/firebase';
 import { HERO_CAMPUS_URL, LENTERA_LOGO_URL, SCHOOL_LOGO_URL } from '../lib/format';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 
@@ -8,15 +13,46 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
   const { accessDenied, accessDeniedReason, logout } = useWorkspace();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [popupBlocked, setPopupBlocked] = useState(false);
+  const inIframe = isInsideIframe();
+
+  const handleRedirectLogin = async () => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      setErrorMsg(parseFriendlyError(err));
+      setLoading(false);
+    }
+  };
 
   const handleGoogleLogin = async () => {
     setLoading(true);
     setErrorMsg('');
+    setPopupBlocked(false);
     try {
       await signInWithGoogle();
     } catch (err) {
-      setErrorMsg(parseFriendlyError(err));
-    } finally {
+      const code = typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code || '')
+        : '';
+      const raw = err instanceof Error ? err.message : String(err);
+      const isBlocked = code === 'auth/popup-blocked' || raw.includes('popup-blocked');
+
+      if (isBlocked) {
+        if (!inIframe) {
+          // Di tab peramban biasa, langsung beralih ke mode pengalihan (tanpa popup)
+          await handleRedirectLogin();
+          return;
+        }
+        setPopupBlocked(true);
+        setErrorMsg(
+          'Jendela sembul diblokir oleh peramban. Silakan buka halaman login di tab baru atau coba mode pengalihan di bawah.'
+        );
+      } else {
+        setErrorMsg(parseFriendlyError(err));
+      }
       setLoading(false);
     }
   };
@@ -102,8 +138,29 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
           )}
 
           {errorMsg && (
-            <div className="mt-5 p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
-              {errorMsg}
+            <div className="mt-5 p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 space-y-3">
+              <p className="leading-relaxed">{errorMsg}</p>
+              {popupBlocked && (
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={typeof window !== 'undefined' ? window.location.href : '/login'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0B1F3A] text-white font-semibold hover:bg-[#132B4F]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Buka di Tab Baru
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleRedirectLogin}
+                    disabled={loading}
+                    className="px-3 py-1.5 rounded-md border border-red-300 dark:border-red-700 bg-white dark:bg-[#0B172A] text-red-800 dark:text-red-200 font-semibold cursor-pointer"
+                  >
+                    Masuk Tanpa Popup
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -120,6 +177,15 @@ export function LoginView({ onBackToPublic }: { onBackToPublic: () => void }) {
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
             </svg>
             {loading ? 'Menghubungkan akun...' : 'Masuk dengan Google'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRedirectLogin}
+            disabled={loading}
+            className="mt-3 w-full text-center text-xs font-medium text-[#0B1F3A] dark:text-[#DFB54D] hover:underline cursor-pointer disabled:opacity-50"
+          >
+            Popup diblokir? Masuk tanpa popup (mode pengalihan)
           </button>
 
           <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
